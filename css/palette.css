@@ -1,0 +1,882 @@
+/* ==========================================================
+ * 2026-12-17 사이트 전체 색 체계 — 회색 + 화이트 + 동물 색 (맨 마지막에 읽힘: 다른 CSS 의 색을 덮음)
+ *   이 파일을 index.html 에서 빼면 바로 전 색(키컬러 #1100FF + 형광펜 다섯 색)으로 돌아감
+ *   _prev: --c-time #1100FF · --gap-key/--dc-key/--ex-key/--j-key/--ph-key #1100ff · --bg #ffffff
+ *          --c-edit #FF4FA3 · --c-money #18D26E · --c-due #FF7A1A · --c-steal #A35BFF
+ *   예외(그대로): 작업실 색상 패널의 무지개 슬라이더·채도 영역·색 견본, 창의 신호등 점 3개,
+ *                 Dock 아이콘, 전화 알림 카드의 거절 빨강·응답 초록(따로 요청)
+ * ========================================================== */
+:root {
+  /* 사이트 공통: 회색 + 화이트 */
+  --bg:     #F7F7F7;  /* 기본 바탕 */
+  --paper:  #FFFFFF;  /* 카드, 말풍선, 창, 포스터 캔버스 */
+  --line:   #DADADA;  /* 구분선, 얇은 테두리 */
+  --sub:    #8C8C8C;  /* 보조 글씨(시간, 날짜, 캡션), 아이콘 선 */
+  --strong: #3A3A3A;  /* 강조 면(예전 #1100FF 자리) */
+  --ink:    #111111;  /* 본문 글씨 */
+  --dark:   #000000;  /* 무거운 장면 바탕 */
+
+  /* 동물별 색 — 그 동물 이야기 안에서만 */
+  --panda:   #38C54B;
+  --duck:    #F2EE1E;
+  --giraffe: #ED2A69;
+
+  /* 예전 키컬러 변수들 → 공통 강조 회색 */
+  --c-time: var(--strong);
+  --c-sub: var(--sub);
+  --gap-key: var(--strong);
+  --ex-key: var(--strong);
+  --j-key: var(--strong);
+  --dc-key: var(--ink);        /* 이야기 안 일반 강조 글씨(Q., 용어, 밑줄 단어) — 노랑은 글씨로 못 쓰므로 검정 */
+  --dc-ink-key: var(--ink);
+  /* 형광펜 다섯 색 없앰 (엔딩은 동물 색으로) */
+  --c-edit: var(--strong); --c-money: var(--strong); --c-due: var(--strong); --c-steal: var(--strong);
+}
+.ph-box, .ph { --ph-key: var(--strong); }
+
+/* ---------- 동물 판별: 이야기(.dc[data-who]) 안에서만 --ani ---------- */
+.dc[data-who="판다"] { --ani: var(--panda);   --ani-ink: #000; }
+.dc[data-who="오리"] { --ani: var(--duck);    --ani-ink: #000; }
+.dc[data-who="기린"] { --ani: var(--giraffe); --ani-ink: #fff; }
+
+/* ==========================================================
+ * 3. 공통 화면
+ * ========================================================== */
+/* 인트로 macOS 알림: 앱 아이콘·부재중 전화 → --strong, 시간 → --sub */
+.nt { box-shadow: inset 0 0 0 1px var(--line); }
+.nt-time, .nt.is-hot .nt-time { color: var(--sub); }
+.nt-icon svg rect { fill: var(--strong); }
+.nt--call, .nt--call.is-hot { background: var(--strong); color: #fff; box-shadow: inset 0 0 0 1px var(--strong); }
+.nt--call .nt-time { color: rgba(255, 255, 255, .7); }
+.nt--call .nt-icon svg rect { fill: #fff; }
+.nt--call .nt-icon svg path { fill: var(--strong); }
+
+/* 아이메시지 창(인트로·이야기·작업실·엔딩): 받은 #E9E9EB 그대로, 보낸 말풍선·보내기·프로필 원 → --strong */
+.ms--me, .ms--me::before,
+:is(.ch-scene, .ex-msg-list, .dc-th-list, .ef) .ms--me, :is(.ch-scene, .ex-msg-list, .dc-th-list, .ef) .ms--me::before { background: var(--strong); color: #fff; }
+.ex-dm-m--me .ex-dm-b, .ex-dm .ex-dm-m--me .ex-dm-b { background: var(--strong); color: #fff; }
+.ex-dm-m--img .ex-dm-b { background: none !important; }
+.ch-send, .ch-field.has + .ch-send, .ch-send.press, .ed-send, .ef .ed-send, .ef .ch-field.has + .ed-send { background: var(--strong); color: #fff; }
+.ex-dm-input .ex-send { background: color-mix(in srgb, var(--strong) 35%, #fff); color: #fff; }
+.ex-dm-input .ex-send.ready { background: var(--strong); }
+.ch-ava, .ex-msg-ava, .ex-dm-ava, .dc-th-ava, .ex-dm .ex-dm-ava { background: var(--strong); color: #fff; }
+.ch-caret, .ch-field.focus .ch-caret { background: var(--ink); }
+.ms--read, :is(.ch-scene, .ex-msg-list) .ms--read, .ex-dm-read, .ef .ms--read { color: var(--sub); }
+.ef .ms--them { filter: none; }
+.ef .ed-field { border-color: var(--line); }
+.ex-dm-att { background: none; color: var(--ink); }
+.ex-dm-field:focus-within { border-color: var(--line); }
+@keyframes exDmPing { 30% { box-shadow: 0 0 0 3px rgba(0, 0, 0, .12), 0 24px 60px rgba(0, 0, 0, .16); } }
+
+/* 확인창(첫 확인창 · 퇴근 확인창 · 미션 카드): --paper + --line, 주 버튼 --strong */
+.dlg { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 20px 50px rgba(0, 0, 0, .18); }
+.dlg-icon svg rect { fill: var(--strong); }
+.dlg-btn { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.dlg-yes { background: var(--strong); color: #fff; box-shadow: none; }
+.dlg-btn:hover { background: var(--strong); color: #fff; filter: none; }
+.dlg-btn:focus-visible { outline-color: var(--ink); }
+.ex-yes--b, .ex-start, .ex-dm-yes:hover, .ex-dm-yes:focus-visible { background: var(--strong); color: #fff; border-color: var(--strong); }
+.ex-dm-yes { border-color: var(--strong); color: var(--strong); }
+.ex-mission::before { box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .25); }
+
+/* 포스터 작업실: 타이머 --paper + --ink, 선택 테두리·핸들 --ink, 메시지 배지 --strong */
+.ex-timer, .ex-timer.low { background: var(--paper); color: var(--ink); }
+.ex-timer.over { background: var(--strong); color: #fff; }
+.ex-obj.sel, .ex-obj:focus-visible { outline-color: var(--ink); }
+.ex-handle, .ex-sb-handle { border-color: var(--ink); }
+.ex-selbox { border-color: var(--ink); }
+.ex-dock-badge { background: var(--strong); }
+.ex-msg:focus-visible .ex-msg-win, .ex-back:focus-visible { outline-color: var(--ink); }
+.ex-cp-sv:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+.ex-cp-eye:focus-visible, .ex-cp-hue:focus-visible, .ex-cp-rgb input:focus, .ex-sw-row input:focus-visible { outline-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .ex-win.is-timeup .ex-send { outline-color: var(--ink); } }
+
+/* 받은 연락 N통: 글씨 --ink, 숫자 600 (파랑 없앰) */
+.cnt { color: var(--ink); }
+.cnt b, .cnt.is-dark b { color: inherit; font-weight: 600; text-decoration: none; }
+.cnt.is-dark, body[data-route] .cnt.is-dark { color: #fff; }
+.ed-count-n b { color: inherit; font-weight: 600; }
+
+/* 링크(헤더 · INFO · 크레딧 · 참고한 작업): --ink, 마우스 올리면 밑줄 */
+a { color: var(--ink); }
+.ef-cr-refs a, .pn a, .panel a, header a { color: var(--ink); text-decoration: none; }
+.ef-cr-refs a:hover, .pn a:hover, .panel a:hover, header a:hover { text-decoration: underline; }
+
+/* 작업실을 여는 중 별 */
+.open-cover-star path { fill: var(--strong) !important; stroke: var(--strong) !important; }
+
+/* 아카이브(Finder) · 저널 화면의 예전 파랑 */
+.fd-item.sel .fd-name, .cb--q, .cw-next-case { background: var(--strong); color: #fff; }
+.sb--q span, .stat--hot strong, .fl-row.hot, .dy-labels .hot { color: var(--ink); }
+.sb--days.in .dy.left { background: var(--strong); border-color: var(--strong); }
+.bb--a { color: var(--ink); border-color: var(--line); }
+.bb .tw-caret { background: var(--ink); }
+
+/* 전화 알림 카드의 포커스 링 */
+.ph-knob:focus-visible { outline-color: var(--ink); }
+
+/* 이야기 안 공통 UI(메일 앱·편지함·대화창) 파랑 → --strong / --ink */
+.dc-ib-ok, .dc-th-ok { background: var(--strong); color: #fff; }
+.dc-ib-ok:focus-visible, .dc-th-ok:focus-visible, .dc-th-win:focus-visible, .dc-mc-n:focus-visible { outline-color: var(--ink); }
+.dc-word:hover { background: rgba(0, 0, 0, .06); }
+
+/* ==========================================================
+ * 2 · 4. 동물 색 — 그 동물 이야기 안에서만 (--ani)
+ * ========================================================== */
+/* 결정적인 클라이언트의 말(say) 화면 면 */
+.dc[data-who] .dc-say, .dc[data-who] .dc-say-stage { background: var(--ani); color: var(--ani-ink); }
+/* 이야기 속 알림·편지함의 포인트: 안 읽음 점 · 배지 · 메일 아이콘 */
+.dc[data-who] .dc-ib-dot { background: var(--ani); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55); }
+.dc[data-who] .dc-ib-badge, .dc[data-who] [class*="badge"] { background: var(--ani); color: var(--ani-ink); }
+/* 오리 표정 도장 테두리 */
+.dc[data-who] .dc-stamp { box-shadow: 0 0 0 2px var(--ani), 0 0 0 5px #fff, 0 0 0 6px rgba(0, 0, 0, .25); }
+/* 오리 B1 2월 달력: 설 연휴·설날 칸 = --duck 면 + 검정 글씨 */
+.dc[data-who] .dc-mc { --mc-blue: var(--ani); }
+.dc[data-who] .dc-mc.s3 .dc-mc-c.mc-hol { background: var(--ani); color: var(--ani-ink); }
+.dc[data-who] .dc-mc.s3 .dc-mc-c.mc-hol * { color: var(--ani-ink); }
+.dc[data-who] .dc-mc .k-seol, .dc[data-who] .dc-mc.s3 .dc-mc-c.mc-seol .dc-mc-d i { background: #000; color: var(--ani); }
+/* 버튼 면(.dc-btn), 마감 막대·라벨 */
+.dc[data-who] .dc-btn { background: var(--strong); color: #fff; }
+/* 기린: 마감 비교 달력·내려다보기 포인트 */
+.dc[data-who] .dc-dl-mark, .dc[data-who] .dc-dl-bar, .dc[data-who] [class*="dc-dl-"][class*="-on"] { background: var(--ani); color: var(--ani-ink); }
+/* 눈물 방울 (예전 #1100ff) */
+.dc[data-who] .dc-fig-tears i { background: var(--ani); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); }
+/* 오리 B2→B3 전환 질문: 두 번째 박자 '오리' 라벨 옆 작은 사각 */
+.dc[data-who] .dc-qa { color: inherit; }
+/* 오리 B3 브라우저 오류: 새로고침·로딩 막대 --ink, 오류 점 --duck 면 + 1px 검정 (css/ui.css 에 이미) */
+
+/* 이야기 안 아이메시지 보낸 말풍선은 공통 규칙(--strong) 그대로 */
+
+/* 장 막대(층 막대) 오른쪽 작은 동물 색 태그 */
+.dc[data-who] .dc-slab-l { position: relative; }
+.dc[data-who] .dc-slab-l::after { content: ""; position: absolute; right: 0; top: 50%; width: 10px; height: 10px; translate: 0 -50%; background: var(--ani); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+
+/* 인터뷰 답변 속 핵심 구절 형광펜 (people.js 에서 ==구절== 또는 <mark>) */
+.dc[data-who] .dc-bub mark, .dc[data-who] .dc-hl { padding: 0 3px; background: var(--ani); color: var(--ani-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ==========================================================
+ * 인물 나열(lineup): 이름 옆 그 동물 색 작은 사각(10px) — js/lineup.js .lu-sq
+ * ========================================================== */
+.lu-sq { display: inline-block; width: 10px; height: 10px; margin-left: 6px; vertical-align: .05em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.lu-sq[data-who="판다"], .ef-sq[data-who="판다"] { background: var(--panda); }
+.lu-sq[data-who="오리"], .ef-sq[data-who="오리"] { background: var(--duck); }
+.lu-sq[data-who="기린"], .ef-sq[data-who="기린"] { background: var(--giraffe); }
+.lu-read { color: var(--sub); }
+
+/* ==========================================================
+ * 5. 엔딩
+ * ========================================================== */
+/* 받은 말 목록: 그 말을 들은 동물의 색 형광펜 (source), 개미 = --sub */
+.ef-hl, .ef-hl[data-cat] { background: var(--sub); color: #000; }
+.ef-hl[data-src="판다"] { background: var(--panda); color: #000; }
+.ef-hl[data-src="오리"] { background: var(--duck); color: #000; }
+.ef-hl[data-src="기린"] { background: var(--giraffe); color: #fff; }
+.ef-hl[data-src="개미"] { background: var(--sub); color: #000; }
+/* 열람 완료 도장 */
+.lu-stamp { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+/* 퇴근하기 · 시계 · 개수 */
+.ef-clock { color: var(--ink); }
+.ef-count b { color: inherit; font-weight: 600; }
+.ef-go { border-color: var(--strong); background: var(--paper); color: var(--ink); }
+.ef-go:hover { background: var(--strong); color: #fff; }
+.ef-go:focus-visible { outline-color: var(--ink); }
+.ef-reply { border-color: var(--line); background: var(--paper); color: var(--ink); }
+.ef-reply:hover, .ef-reply:focus-visible { background: var(--strong); color: #fff; }
+.ef-chat, .ef .ef-chat { box-shadow: inset 0 0 0 1px var(--line); }
+/* 크레딧 · 다시 보기 */
+.ef-replay { border-color: var(--line); background: var(--paper); color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.ef-replay:hover, .ef-replay:focus-visible { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.ef-sq { flex: none; display: inline-block; width: 10px; height: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.ef-cr-copy, .ef-cr-foot small { color: var(--sub); }
+
+/* ---------- 2026-12-17 크레딧: 기사 제목 · 영어 역할 Bold · 동물 얼굴 다시 보기 ---------- */
+.ef-cr-title { margin: 0; font: 700 20px/1.4 "Pretendard Variable", Pretendard, sans-serif; color: #111; text-align: left; letter-spacing: -0.01em; }
+.ef-cr-credits dt { font: 700 16px/1.5 "Pretendard Variable", Pretendard, sans-serif; color: #111; }
+.ef-cr-credits dd { font: 400 16px/1.5 "Pretendard Variable", Pretendard, sans-serif; color: #111; }
+.ef-cr-credits div { grid-template-columns: 17em 1fr; }
+.ef-cr-faces { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; }
+.ef-face {
+  flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  animation: efBoing 2.1s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .15s);
+}
+.ef-face img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
+.ef-face:hover, .ef-face:focus-visible { animation: efBoingBig .5s ease-out 1; }
+.ef-face:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ef-face-t { font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; color: #8C8C8C; }
+/* 0.5초 튀고 1.6초 쉼 (전체 2.1초) */
+@keyframes efBoing { 0% { transform: none; } 12% { transform: translateY(-6px); } 24% { transform: none; } 100% { transform: none; } }
+@keyframes efBoingBig { 0% { transform: none; } 45% { transform: translateY(-10px) scale(1.08); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ef-face, .ef-face:hover, .ef-face:focus-visible { animation: none; } }
+@media (max-width: 600px) { .ef-cr-credits div { grid-template-columns: 1fr; } .ef-cr-faces { flex-wrap: wrap; } }
+
+/* 2026-12-17 확인창(첫 확인창 · 퇴근 확인창) 전체 크기 줄임 — 글씨·아이콘·버튼이 em 이라 이 값 하나로
+ *   (예전: css/style.css .dlg-wrap font-size clamp(13px, min(1.45vw, 2.4vh), 22px)) */
+.dlg-wrap { font-size: clamp(12px, min(1vw, 1.7vh), 15px); }
+.dlg-yes:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 2026-12-17 작업실 뒤 검은 화면 두 문장('시간을 가리지 않는…' / '과연 이 연락들의…'): 인터뷰 말풍선과 같은 글씨체·크기, 위치는 그대로
+ *   (바로 전: quiet-line 14px Pretendard — css/ui.css) */
+.ch-stage .ch-words .ch-outro.quiet-line, .ch-dark .ch-outro.quiet-line,
+.ch-stage .ch-words .ch-outro--q.quiet-line, .ch-dark .ch-outro--q.quiet-line {
+  font-family: var(--dc-sys); font-size: var(--dc-fs); font-weight: 400; line-height: 1.62; letter-spacing: 0;
+}
+/* 2026-12-17 '아, 그냥 시키는 대로 해주세요…' (작업실 .ex-gl-t · 이야기 .dc-gl-t): 인터뷰 말풍선과 같은 글씨체·크기, 위치 그대로 */
+.ex-glitch .ex-gl-t, .dc .dc-gl-t { font-family: var(--dc-sys) !important; font-size: var(--dc-fs) !important; font-weight: 400 !important; line-height: 1.62 !important; letter-spacing: 0 !important; }
+
+/* 2026-12-17 이야기 속 큰 문장들(판다 B5 '판다는 이 일을 겪고…', 줄 문장, 어두워지는 문장, 코드 위 문장, 울타리 문장):
+ *   인터뷰 말풍선과 같은 글씨체·크기, 위치 그대로 (예전 크기는 css/descent.css). '결정적인 말(say)' 화면은 그대로 큼 */
+.dc .dc-close-lines p, .dc .dc-line p, .dc .dc-fade-t, .dc .dc-cl, .dc .dc-fence-t {
+  font-family: var(--dc-sys) !important; font-size: var(--dc-fs) !important; font-weight: 400 !important; line-height: 1.62 !important; letter-spacing: 0 !important;
+}
+
+/* ==========================================================
+ * 2026-12-17 혼자 떠 있는 문장은 모두 '엔터랑 작업? 저는 이제 안 해요.' 느낌으로
+ *   = 인터뷰 말풍선 글씨체(--dc-sys) · 크기(--dc-fs ≈ 16~19px) · Regular · 줄간격 1.62, 위치는 그대로
+ *   대상: .quiet-line 전부(작업실을 여는 중… · 작업실 뒤 검은 화면 문장 · 엔딩 받은 말 제목 · 엔딩 마지막 두 박자),
+ *         오리 B2→B3 질문, 결정적인 말(say), 달력 넘김 문장, 그림 설명
+ *   (예전: quiet-line 14px Pretendard — css/ui.css / say 큰 Bold — css/descent.css)
+ * ========================================================== */
+.quiet-line, .open-cover .quiet-line, .ef-list .quiet-line, .ef-black .quiet-line,
+.dc .dc-qq, .dc .dc-qa, .dc .dc-say-t, .dc .dc-say-t.is-long, .dc .dc-flip-cap, .dc .dc-figure figcaption {
+  font-family: var(--dc-sys, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif) !important;
+  font-size: var(--dc-fs, clamp(16px, 1.45vw, 19px)) !important; font-weight: 400 !important; line-height: 1.62 !important; letter-spacing: 0 !important;
+}
+.quiet-line { white-space: normal; }
+/* 오리 B1 달력 '설날' 칩: 흰 면 + 검정 글씨 (바로 전 검정 면 + 노랑 글씨가 검정 글씨 규칙에 덮여 안 보였음) */
+.dc[data-who] .dc-mc.s3 .dc-mc-c.mc-hol .k-seol, .dc[data-who] .dc-mc .k-seol { background: #fff; color: #000; font-weight: 800; }
+.dc[data-who] .dc-mc.s3 .dc-mc-c.mc-seol .dc-mc-d i { background: #000; color: #fff; }
+
+/* 2026-12-17 오리 B2 전화: 통화 중 말풍선은 화면 가운데 (작업실 전화는 그대로 카드 아래) — 꼬리는 아래 왼쪽 */
+.dc-call--ph .ph-box--card .ph-after {
+  position: fixed; left: 50%; top: 50%; width: max-content; max-width: min(420px, 86vw); translate: -50% -50%;   /* JS 가 transform(translateY)을 쓰므로 translate 로 가운데 */
+  padding: 14px 18px; font-family: var(--dc-sys); font-size: var(--dc-fs); line-height: 1.62;
+}
+.dc-call--ph .ph-box--card .ph-after::before { left: 22px; top: auto; bottom: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+/* 2026-12-17 인터뷰 질문의 'Q.': 연한 회색 (흰 바탕 #8C8C8C / 검정 바탕 #BDBDBD). 바로 전: --ink(검정이라 검정 바탕에서 안 보였음) */
+.dc .dc-q b { color: #8C8C8C; }
+.dc.is-dark .dc-q b, .dc-sec[data-tone="#000000"] .dc-q b { color: #BDBDBD; }
+/* 가운데 말풍선이 장면과 같이 스크롤되도록 fixed 대신 absolute (카드 상자 기준: 오른쪽 16px · 폭 330px · 위 38px) */
+.dc-call--ph .ph-box--card .ph-after { position: absolute; left: calc(346px - 50vw); top: calc(50vh - 38px); }
+
+/* 2026-12-17 오리 B5 '결론은 회사 측의 잘못이었다.'(line): 인터뷰 글씨 크기 + 오리 키컬러 노랑 글씨 (검정 바탕) */
+.dc[data-who="오리"] .dc-line p { color: var(--duck) !important; text-shadow: none !important; }
+/* 2026-12-17 인용(quote) 문장: Bold ('— 동물' 줄은 그대로 Regular). 바로 전: Regular 400 */
+.dc .dc-quote blockquote, .dc .dc-quote--xl blockquote { font-weight: 700 !important; }
+/* 2026-12-17 엔딩 받은 말 목록 제목('방금 당신이 받은 말들은 모두…'): 인터뷰 크기의 1.35배(≈26px) + Bold. 바로 전: 19px Regular */
+.ef-list .ef-list-t.quiet-line { font-size: calc(var(--dc-fs, 19px) * 1.35) !important; font-weight: 700 !important; line-height: 1.45 !important; }
+
+/* ============================================================
+ * 2026-12-18 엔딩 '받은 연락' 알림 + '퇴근하시겠습니까?' 확인창: 글씨 작게 (앞 인트로 확인창과 같은 크기)
+ *   (예전: .ef-noti font-size clamp(13px, min(1.6vw, 2.6vh), 24px) · width min(860px, 90vw))
+ * ============================================================ */
+.ef-noti { font-size: clamp(12px, min(1vw, 1.7vh), 15px); width: min(560px, 90vw); }
+.ef-stage .dlg-wrap { font-size: clamp(12px, min(1vw, 1.7vh), 15px); }
+
+/* ============================================================
+ * 2026-12-18 작업실 시작 전 미션 카드
+ *   문구 세 줄: Pretendard Regular 16px / 1.6 / 검정 / 가운데 · 둥근 모서리·테두리·그림자·비네팅 없음 · 바탕 검정 단색
+ *   (예전: .ex-mission p 700 clamp(18px,2vw,26px) · 카드 ::before radius 22px + 그림자 · 덮개 rgba(0,0,0,.55)+blur · 시작 버튼 radius 8px 700 15px)
+ * ============================================================ */
+/* 2026-12-18 (다시 켬) 각진 사각·테두리 없음 미션 카드 — 바로 전 '인트로 확인창 무드' 미션 카드는 취소 */
+.ex-mission { background: #000 !important; -webkit-backdrop-filter: none; backdrop-filter: none; gap: 40px; }
+.ex-mission::before { border-radius: 0 !important; box-shadow: none !important; border: 0; background: #fff; }
+.ex-mission p { font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; font-weight: 400; font-size: 16px; line-height: 1.6; color: #000; text-align: center; }
+.ex-mission .ex-start {
+  border-radius: 0; background: #000; color: #fff; border: 0;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; font-weight: 400; font-size: 14px; line-height: 1; padding: 12px 40px;
+}
+.ex-mission .ex-start:focus { outline: none; }
+.ex-mission .ex-start:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+
+
+/* ============================================================
+ * 2026-12-18 작업실: 남아 있던 파란색(#1100ff) 없앰 — .ex 안에서 --ex-key 를 다시 덮어씀 (예전: css/experience.css .ex --ex-key #1100ff)
+ *   맨 위 '마감 D-3' 배지(.hot)는 검정 바탕 위에서도 보이게 흰 바탕 + 검정 글씨
+ * ============================================================ */
+.ex { --ex-key: var(--strong); }
+.ex-deadline.hot { background: #fff; color: #000; }
+.ex-back:focus-visible { outline-color: #111; }
+
+/* ============================================================
+ * 2026-12-18 작업실 부재중 전화: 전화 카드처럼 오른쪽 위(메뉴바 아래 · 오른쪽 16px · 폭 330px)에 차례로 쌓임
+ *   (예전: 화면 가운데 위 .ex-missed-list left 50% · top calc(6vh+44px) · 380px, '모두 지우기'도 가운데)
+ * ============================================================ */
+.ex-missed-list { left: auto; right: 16px; top: calc(var(--ex-bar) + 12px); width: min(330px, 92vw); transform: none; }
+.ex-missed .ex-note--call {
+  border-radius: 18px; background: rgba(236, 236, 238, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25); color: #111;
+}
+.ex-clear { left: auto; right: 16px; top: auto; bottom: 76px; transform: none; background: #fff; color: #000; }   /* 건너뛰기 버튼 위 */
+/* 2026-12-18 작업실 뒤 '시간을 가리지 않는 연락들의 도착지는 외주 스튜디오입니다.' 한 줄로 (넓은 화면) */
+@media (min-width: 700px) { .ch-outro:not(.ch-outro--q) { white-space: nowrap !important; } }
+
+/* ============================================================
+ * 2026-12-18 기린 마감 비교(deadline v2): 달력 하나 + 클릭/스크롤로 ① 스튜디오 ↔ ② 엔터사
+ *   (예전: 두 달력 .dc-dl-one 2개 · 굵은 라벨 700 #6b6b70 · 마감선 파랑 --dc-key)
+ * ============================================================ */
+.dc-dl--v2 .dc-stick { display: flex; align-items: center; justify-content: center; }
+.dc-dl--v2 .dc-dl-one { margin: 0; gap: 0; }
+.dc-dl--v2 .dc-dl-cap { position: relative; display: grid; font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; font-size: 14px; font-weight: 400; color: #111; }
+.dc-dl--v2 .dc-dl-lb { grid-area: 1 / 1; text-align: center; transition: opacity .3s ease; }
+.dc-dl--v2 .dc-dl-lb2 { opacity: 0; }
+.dc-dl--v2 .is-ent .dc-dl-lb1 { opacity: 0; }
+.dc-dl--v2 .is-ent .dc-dl-lb2 { opacity: 1; }
+.dc-dl--v2 .dc-dl-hint { margin: 4px 0 12px; font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; font-size: 12px; font-weight: 400; color: #8C8C8C; animation: dlHint 1.6s ease-in-out infinite; transition: opacity .3s ease; }
+.dc-dl--v2 .touched .dc-dl-hint { opacity: 0 !important; animation: none; }
+@keyframes dlHint { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.dc-dl--v2 .dc-dl-cal { cursor: pointer; }
+.dc-dl--v2 .dc-dl-cal:focus { outline: none; }
+.dc-dl--v2 .dc-dl-cal:focus-visible { outline: 1px solid #111; outline-offset: 3px; }
+.dc-dl--v2 .dc-dl-line, .dc-dl--v2 .dc-dl-line em { background: #ED2A69 !important; color: #fff !important; }
+.dc-dl--v2 .dc-dl-line { z-index: 2; }
+.dc-dl--v2 .dc-dl-ghost {
+  position: absolute; width: 0; height: calc(100% / var(--rows)); margin-left: -.75px;
+  border-left: 1.5px dashed rgba(237, 42, 105, .4); opacity: 0; transition: opacity .3s ease; pointer-events: none;
+}
+.dc-dl--v2 .is-ent .dc-dl-ghost { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dc-dl--v2 .dc-dl-hint { animation: none; } }
+
+/* ============================================================
+ * 2026-12-18 챕터 막대: 동물 색 사각을 제목 '앞'으로 ([사각 10px] 10px [제목], 묶음 전체 가운데)
+ *   (예전: .dc-slab-l::after absolute right 0 — 제목 마지막 글자 위에 겹쳤음)
+ * ============================================================ */
+.dc[data-who] .dc-slab-l::after { content: none !important; display: none !important; }
+.dc[data-who] .dc-slab-t { display: inline-flex !important; align-items: center; justify-content: center; gap: 10px; }
+.dc[data-who] .dc-slab-t::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--ani); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); order: -1; }
+
+/* 2026-12-18 인물 나열: 이름 옆(아래) 동물 색 사각 없앰 (예전: .lu-sq 10px) */
+.lu-sq { display: none !important; }
+
+/* ============================================================
+ * 2026-12-18 기린 마지막 저울(scale) — 검정 선 2px · 흰 접시 · 그림자 없음 (예전 lookdown 은 people.js 에 lookdown_removed)
+ * ============================================================ */
+.dc-sec > .dc-scale { width: min(620px, 92vw); margin: 8vh auto 6vh; }
+.dc-scale svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dc-scale .dc-sc-bub { opacity: 0; transition: opacity .3s ease; }
+.dc-scale.said .dc-sc-bub { opacity: 1; }
+.dc-scale .dc-sc-bub text { font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; font-size: 14px; font-weight: 400; fill: #111; }
+/* 형광펜(기린 답변): 기린 색 + 흰 글씨 */
+.dc[data-who="기린"] .dc-bub mark { background: var(--giraffe); color: #fff; }
+/* 마감 비교: 'dc-dl-one' 이름이 위 [class*="-on"] 동물색 규칙에 걸려 분홍 면이 생겼던 것 되돌림 */
+.dc[data-who] .dc-dl-one { background: none !important; color: inherit !important; }
+.dc-sec > .dc-scale { width: min(740px, 94vw); }
+
+/* ============================================================
+ * 2026-12-18 동물 키컬러가 잘 보이게
+ *   글씨용 진한 색: 판다 #1F7A2C / 오리 #8A8400 / 기린 #B8164A
+ *   노랑(오리)은 면으로만 + 위 글씨 #111 (노랑 얇은 선·노랑 글씨 쓰지 않음)
+ * ============================================================ */
+:root { --panda-t: #1F7A2C; --duck-t: #8A8400; --giraffe-t: #B8164A; }
+.dc[data-who="판다"] { --ani-t: var(--panda-t); --ani-ink: #111; }
+.dc[data-who="오리"] { --ani-t: var(--duck-t); --ani-ink: #111; }
+.dc[data-who="기린"] { --ani-t: var(--giraffe-t); --ani-ink: #fff; }
+
+/* 1. 챕터(층) 막대: 검정 → 동물 색 면 + 판다·오리 #111 / 기린 #fff, Bold. 막대 안 작은 색 사각 없앰
+ *    (예전: background #000 color #fff · 바로 전: 제목 앞 10px 사각 .dc-slab-t::before) */
+.dc[data-who] > .dc-slab { background: var(--ani) !important; color: var(--ani-ink) !important; box-shadow: none !important; }
+.dc[data-who] .dc-slab-t::before, .dc[data-who] .dc-slab-l::after { content: none !important; display: none !important; }
+.dc[data-who] .dc-slab-t { display: block !important; }
+
+/* 2. 맨 위 진행 막대 5px (js/descent.js .dc-prog) — 이야기 밖에서는 숨김. '받은 연락' 배지는 막대 아래로 */
+.dc-prog { position: fixed; left: 0; right: 0; top: 0; height: 5px; z-index: 9990; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.dc-prog.on { opacity: 1; }
+.dc-prog i { display: block; height: 100%; background: #111; transform-origin: 0 50%; transform: scaleX(0); }
+.dc-prog[data-who="판다"] i { background: var(--panda); }
+.dc-prog[data-who="오리"] i { background: var(--duck); }
+.dc-prog[data-who="기린"] i { background: var(--giraffe); }
+html.has-dc-prog .cnt { top: max(19px, env(safe-area-inset-top)) !important; }
+
+/* 3. 인터뷰 답변: 아바타에 동물 색 3px 링, 이름은 글씨용 진한 색 600 (말풍선 면·글씨는 그대로) */
+.dc[data-who] .dc-tk .dc-av { box-shadow: 0 0 0 3px var(--ani) !important; }
+.dc[data-who] .dc-tk-name { color: var(--ani-t) !important; font-weight: 600 !important; }
+
+/* 4. 오른쪽 위 층 단면도의 현재 층: 검정 → 동물 색 (단면도 자체는 css/ui.css 에서 숨겨 둔 상태 그대로) */
+.dc[data-who] .dc-map li.cur, .dc-map[data-who] li.cur { background: var(--ani); }
+.dc[data-who] .dc-map li.cur .dc-map-b, .dc-map[data-who] li.cur .dc-map-b { color: var(--ani-ink); }
+
+/* 5. 노랑 규칙: 오리 도장 링(얇은 노랑 선) → 노랑 면 테 + #111 바깥선, 노랑 면 위 글씨 #111 */
+.dc[data-who="오리"] .dc-stamp { box-shadow: 0 0 0 4px var(--duck), 0 0 0 5px #111 !important; }
+.dc[data-who="오리"] .dc-bub mark, .dc[data-who="오리"] .dc-hl, .dc[data-who="오리"] .dc-say { color: #111; }
+
+@media not all { /* 2026-12-18 작업실 흰 바탕·흐림·.dlg 미션 카드 무드 — 취소(보관용, 적용 안 됨) */
+/* ============================================================
+ * 2026-12-18 작업실 = 인트로 확인창 무드 (흰 바탕 · 가운데 .dlg 확인창 · 뒤는 흐리게)
+ *   (예전: 작업실 바탕 검정 css/experience.css .ex-stage #000 · 검정 독 · 검정 위 배지 대비 보정)
+ * ============================================================ */
+.ex-stage { background: #fff !important; }
+.ex-canvas { background: #fff !important; }
+.ex-poster { box-shadow: 0 0 0 .5px #DADADA !important; }
+.ex-dock { background: rgba(246, 246, 246, .9) !important; border: .5px solid #DADADA !important; }
+.ex-dock-dot { background: #111 !important; }
+
+/* 미션 카드가 떠 있는 동안 뒤(메뉴바·캔버스·독·메시지 창…)는 흐리게, [시작] 누르면 0.4초에 걷힘 */
+.ex-stage > *:not(.ex-win):not(.ex-skip):not(.ex-mission), .ex-win > * { transition: filter .4s ease; }
+.ex-stage.is-mission > *:not(.ex-win):not(.ex-skip):not(.ex-mission), .ex-stage.is-mission .ex-win > * { filter: blur(6px); }
+/* opacity .6 은 숨어 있는 층(.ex-end 등)까지 드러내서, 대신 흰 막 40% 로 같은 효과 */
+.ex-mission { background: rgba(255, 255, 255, .4) !important; }
+.ex-stage.is-mission .ex-win { background: transparent; box-shadow: none; }
+
+/* 미션 카드 = .dlg (인트로 확인창과 같은 크기·모서리·그림자·여백·글씨, 왼쪽 정렬) */
+.ex-mission {
+  position: fixed !important; inset: 0 !important; z-index: 70; display: grid !important; place-items: center; gap: 0 !important; padding: 0 !important;
+  background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-align: left !important;
+  font-size: clamp(12px, min(1vw, 1.7vh), 15px);
+}
+.ex-mission[hidden] { display: none !important; }
+.ex-mission::before { content: none !important; display: none !important; }
+.ex-mission .dlg { transform: none; }
+.ex-mission .dlg p { font-family: inherit; color: inherit; font-size: inherit; text-align: left; }
+.ex-mission .dlg .dlg-title { margin: 1.25em 0 0; line-height: 1.3; }
+.ex-mission .dlg .dlg-body { margin: .55em 0 0; line-height: 1.4; }
+.ex-mission .dlg .dlg-title { font-size: 1.08em; font-weight: 700; }
+.ex-mission .dlg .dlg-body { font-weight: 400; }
+.ex-mission .ex-mis-btns { grid-template-columns: 1fr; }
+.ex-mission .ex-start.dlg-btn { width: 100%; height: 2.5em; padding: 0; border-radius: 1.25em; font-size: 1em; font-weight: 500; line-height: 1; background: var(--strong); color: #fff; }
+
+/* '받은 연락 N통' · '건너뛰기': 흰 알약 + 0.5px #DADADA (작업실 · 엔딩 확인창 화면) */
+body[data-route="experience"] .cnt, body[data-route="experience"] .cnt.is-dark {
+  background: #fff !important; color: #000 !important; box-shadow: 0 0 0 .5px #DADADA !important;
+}
+body[data-route="experience"] .cnt b { font-weight: 600; }
+.ex-skip { background: #fff !important; color: #8C8C8C !important; box-shadow: 0 0 0 .5px #DADADA !important; border-radius: 999px !important; }
+
+} /* @media not all 끝 — 작업실 흰 바탕 무드 보관 */
+/* 화면 가운데 뜨는 다른 대화상자도 같은 .dlg: '통화를 거절할 수 없습니다.' (js/phone.js .ph-toast--dlg) */
+.ph-box--card .ph-toast.ph-toast--dlg, .ph-toast.ph-toast--dlg {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; margin: 0; padding: 0;
+  background: transparent; border-radius: 0; box-shadow: none; transform: none; opacity: 0; pointer-events: none;
+  font-size: clamp(12px, min(1vw, 1.7vh), 15px); transition: opacity .25s ease;
+}
+.ph-toast.ph-toast--dlg[hidden] { display: none; }
+.ph-toast.ph-toast--dlg.on { opacity: 1; transform: none; }
+.ph-toast--dlg .dlg { transform: none; text-align: left; color: var(--ink); }
+.ph-toast--dlg .dlg-title { margin-top: 1.25em; font-size: 1.08em; font-weight: 700; }
+/* 거절 확인창이 화면 가운데에 오도록: 다 들어온 전화 카드 묶음은 transform 없음 (transform 이 있으면 fixed 기준이 바뀜) */
+.dc-call--ph .dc-iph-wrap.show { transform: none !important; }
+.ph-box--card .ph-toast.ph-toast--dlg { align-self: stretch; justify-self: stretch; white-space: normal; -webkit-backdrop-filter: none; backdrop-filter: none; }   /* 예전 카드 알림의 align-self:flex-end 가 화면 아래로 붙였음 */
+
+/* ============================================================
+ * 2026-12-18 엔딩 1(새): '열람 완료' 도장 대신 검정 화면 + 한 줄씩 (js/ending.js .ef-intro, people.js ending.intro)
+ *   동물별 '열람 완료' 표시(.lu-read)도 숨김
+ * ============================================================ */
+.lu-read, .lu-stamp { display: none !important; }
+.ef-intro { position: relative; background: var(--bg); transition: background-color .8s ease; }
+.ef-intro.on { background: #000; }
+.ef-intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; }
+.ef-intro-lines { display: flex; flex-direction: column; align-items: center; gap: .2em; padding: 0 24px; text-align: center; }
+.ef .ef-intro-l.quiet-line {
+  margin: 0; color: #fff !important; opacity: 0; transition: opacity .4s ease;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1.4 !important;
+}
+.ef .ef-intro-l.quiet-line.in { opacity: 1; }
+.ef-intro-cue { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); opacity: 0; transition: opacity .4s ease; }
+.ef-intro.cue:not(.cue-off) .ef-intro-cue { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ef-intro, .ef-intro-l { transition: none; } }
+
+/* ============================================================
+ * 2026-12-18 댓글(단톡방) 창 — js/guestbook.js. 창 모양은 작업실 메시지 창(.ex-dm)과 같은 결
+ * ============================================================ */
+.gb { width: 100%; max-width: 560px; margin-top: 64px; text-align: left; font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; }
+.gb-title { margin: 0; font-size: 16px; font-weight: 700; color: #111; }
+.gb-sub { margin: 6px 0 16px; font-size: 14px; font-weight: 400; color: #8C8C8C; }
+.gb-off { margin: 0; font-size: 14px; color: #8C8C8C; }
+.gb-win { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 24px 60px rgba(0, 0, 0, .12); }
+.gb-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 10px; background: #F7F7F8; border-bottom: 1px solid #E5E5E7; }
+.gb-ava { position: relative; width: 44px; height: 30px; }
+.gb-ava i { position: absolute; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #C7C7CC; box-shadow: 0 0 0 2px #F7F7F8; }
+.gb-ava i:nth-child(1) { left: 0; background: #D1D1D6; } .gb-ava i:nth-child(2) { left: 10px; background: #BDBDC2; } .gb-ava i:nth-child(3) { left: 20px; background: #AEAEB2; }
+.gb-room { font-size: 12px; font-weight: 600; color: #111; }
+.gb-n { font-weight: 400; color: #8C8C8C; }
+.gb-list { height: 420px; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.gb-list:focus-visible { outline: 1px solid #111; outline-offset: -2px; }
+.gb-empty { margin: auto; font-size: 13px; color: #8C8C8C; text-align: center; }
+.gb-day { align-self: center; margin: 10px 0 6px; font-size: 12px; color: #8C8C8C; }
+.gb-m { display: flex; align-items: flex-end; gap: 8px; max-width: 100%; }
+.gb-m:not(.gb-m--cont) { margin-top: 8px; }
+.gb-m--me { justify-content: flex-end; }
+.gb-m-ava { flex: none; width: 28px; height: 28px; align-self: flex-start; margin-top: 18px; }
+.gb-m--cont .gb-m-ava { margin-top: 0; height: 0; }
+.gb-m-ava svg { display: block; width: 28px; height: 28px; }
+.gb-m-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 78%; }
+.gb-m--me .gb-m-col { align-items: flex-end; }
+.gb-m-name { margin: 0 0 3px 4px; font-size: 12px; color: #8C8C8C; }
+.gb-m-line { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+.gb-m--me .gb-m-line { flex-direction: row-reverse; }
+.gb-m-b { margin: 0; padding: 8px 12px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; background: #E9E9EB; color: #111; }
+.gb-m--me .gb-m-b { background: #3A3A3A; color: #fff; }
+.gb-m.is-pending .gb-m-b { opacity: .6; }
+.gb-m-t { flex: none; font-size: 11px; color: #8C8C8C; white-space: nowrap; }
+.gb-m-fail { color: #8C8C8C; }
+.gb-retry { padding: 0; border: 0; background: none; font: inherit; color: #111; text-decoration: underline; cursor: pointer; }
+.gb-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid #E5E5E7; background: #fff; }
+.gb-name, .gb-text { width: 100%; box-sizing: border-box; border: 1px solid #DADADA; border-radius: 18px; padding: 8px 14px; font: 14px/1.4 inherit; font-family: inherit; color: #111; background: #fff; }
+.gb-name { width: 50%; min-width: 140px; }
+.gb-name:focus, .gb-text:focus { outline: none; border-color: #8C8C8C; }
+.gb-row { display: flex; align-items: flex-end; gap: 8px; }
+.gb-text { flex: 1; resize: none; min-height: 38px; max-height: 120px; }
+.gb-send { flex: none; width: 34px; height: 34px; margin-bottom: 2px; border: 0; border-radius: 50%; background: #3A3A3A; display: grid; place-items: center; cursor: pointer; }
+.gb-send svg { width: 18px; height: 18px; }
+.gb-send:disabled { opacity: .3; cursor: default; }
+.gb-send:focus-visible { outline: 1px solid #111; outline-offset: 3px; }
+.gb-warn { margin: 0; min-height: 0; font-size: 12px; color: #8C8C8C; }
+.gb-warn:empty { display: none; }
+
+/* ============================================================
+ * 2026-12-18 확인창 = 작업실 미션 카드 무드 (인트로 '끊임없는 알람' · 엔딩 '퇴근하시겠습니까?' · '통화를 거절할 수 없습니다.')
+ *   검정 막 rgba(0,0,0,.92) + 흰 각진 카드(모서리·그림자·테두리 없음) · 아이콘 없음 · 가운데 Pretendard 16px/1.6 #111
+ *   버튼: 각진 사각 14px · 아니오 = 흰 면 + 1px #111 · 네/예 = 검정 면 + 흰 글씨 + 흰 2px 간격 + 1px #111 바깥선 (미션 '시작'과 같음)
+ *   (바로 전: 흰 둥근 카드 .dlg 1.6em radius + 그림자 + 사람 아이콘 + 진한 회색 알약 버튼)
+ * ============================================================ */
+:root { --dlg-font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif; }
+/* 뒤 화면: 흐림 6px + 검정 막 0.6초 */
+.nt-stage .nt-list { transition: transform .35s var(--ease, ease), opacity .6s ease, filter .6s ease; }
+.nt-stage.is-ask .nt-list { opacity: 1 !important; filter: blur(6px) !important; }
+.dlg-wrap { background: rgba(0, 0, 0, .92); transition: opacity .6s ease !important; }
+.nt-stage.is-ask .dlg-wrap { transition-delay: 0s !important; }
+/* 카드 */
+.dlg {
+  width: min(520px, 90vw) !important; padding: 72px 40px !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important;
+  background: #fff !important; color: #111 !important; text-align: center !important; font-family: var(--dlg-font) !important;   /* 2026-12-19 transform:none !important 뺌 — 흔들림(애니메이션)을 막고 있었음 */
+}
+.dlg .dlg-icon { display: none !important; }
+.dlg .dlg-title, .dlg .dlg-body { margin: 0 !important; font-family: var(--dlg-font) !important; font-size: 16px !important; font-weight: 400 !important; line-height: 1.6 !important; color: #111 !important; text-align: center !important; }
+.dlg .dlg-btns { display: flex !important; justify-content: center; gap: 12px !important; margin-top: 40px !important; }
+.dlg .dlg-btn {
+  height: auto !important; padding: 12px 36px !important; border-radius: 0 !important; filter: none !important;
+  font-family: var(--dlg-font) !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1 !important;
+  background: #fff !important; color: #111 !important; box-shadow: inset 0 0 0 1px #111 !important; outline: none;
+}
+.dlg .dlg-btn.dlg-yes { background: #000 !important; color: #fff !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #111 !important; }
+.dlg .dlg-btn:not(.dlg-yes):hover { background: #F2F2F2 !important; }
+.dlg .dlg-btn:focus, .dlg .dlg-btn:focus-visible { outline: none !important; }
+.dlg .dlg-btn:not(.dlg-yes):focus-visible { box-shadow: inset 0 0 0 1px #111, 0 0 0 2px #fff, 0 0 0 3px #111 !important; }   /* 키보드로 '아니오'에 오면 같은 이중 테두리 */
+/* 미션 '시작' 버튼도 늘 같은 이중 테두리 (예전: 포커스일 때만 보였음) */
+.ex-mission .ex-start { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #111 !important; outline: none !important; }
+/* 엔딩 '퇴근하시겠습니까?': 뒤 화면도 검정 막 */
+.ef-stage .dlg-wrap { background: rgba(0, 0, 0, .92); }
+.ef-stage.is-ask .ef-center { filter: blur(6px); opacity: 1; }
+/* '통화를 거절할 수 없습니다.': 같은 흰 각진 카드 (버튼 없음 · 검정 막 없이 카드만) */
+.ph-toast--dlg .dlg { padding: 48px 40px !important; }
+/* '받은 연락 N통'(검정 위): 검정 + 1px 흰 테두리 알약 + 흰 글씨 */
+.cnt.is-dark { background: #000 !important; color: #fff !important; box-shadow: 0 0 0 1px #fff !important; }
+
+/* ============================================================
+ * 2026-12-18 챕터 제목: 동물 색 띠 없앰 → 그냥 '1. 판다의 수정들'처럼 번호 + 제목 (판다·오리·기린 똑같이)
+ *   (바로 전: 동물 색 면 80px 띠 · 판다/오리 #111, 기린 #fff 글씨 / 그 전: 검정 띠 + 흰 글씨)
+ *   번호는 js/descent.js DC.CHAP_NUM = true
+ * ============================================================ */
+.dc[data-who] > .dc-slab, .dc > .dc-slab { background: transparent !important; color: #111 !important; box-shadow: none !important; height: auto; padding: 0 20px; }
+.dc.is-dark > .dc-slab, .dc > .dc-slab.is-dark { color: #fff !important; }
+.dc .dc-slab-l { font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: -0.02em; }
+.dc .dc-slab-t i { font-style: normal; margin-right: 0; }
+
+/* ============================================================
+ * 2026-12-18 판다 '시안_N차.ai' 쌓이는 장면(.dc-files): 픽셀 노란 폴더 + 고정폭 글씨 흰 이름표 (참고 이미지)
+ *   기울기·그림자 없음, 이름표는 폴더 아래 살짝 겹침 · 마지막 것은 검정 이름표 그대로
+ *   (예전: 흰 문서 아이콘 FILE_ICON 64×80 + 그림자 · 기울어짐 --r · 둥근 이름표 시스템 글씨)
+ * ============================================================ */
+.dc-files .dc-file { gap: 0; transform: translate(-50%, -50%) translateY(30px) scale(calc(var(--s) * .6)); transition: opacity .12s steps(2), transform .25s steps(4); }
+.dc-files .dc-file.on { transform: translate(-50%, -50%) scale(var(--s)); }
+.dc-files .dc-file-ic svg { width: 102px; height: 78px; filter: none; image-rendering: pixelated; }
+.dc-files .dc-file-n {
+  margin-top: -6px; padding: 1px 4px; border-radius: 0; background: #fff; color: #111;
+  font-family: ui-monospace, "SF Mono", Menlo, "D2Coding", monospace; font-size: 13px; letter-spacing: 0;
+}
+.dc-files .dc-file.is-last .dc-file-n { background: #111; color: #fff; }
+@media (max-width: 700px) { .dc-files .dc-file-ic svg { width: 72px; height: 55px; } .dc-files .dc-file-n { font-size: 11px; } }
+
+/* ============================================================
+ * 2026-12-19 오리 B1 달력 메일 알림(.dc-mc-n) 다듬기 — macOS 알림처럼
+ *   반투명 밝은 면 + 흐림 · 얇은 선 · 부드러운 그림자, 굵은 검정 테두리(포커스 링) 없앰
+ *   (예전: css/descent.css .dc-mc-n rgba(242,242,244,.96) · 클릭하면 2px 검정 포커스 링 · 본문 16px 600 + 구분선)
+ * ============================================================ */
+.dc-mc-n.mn {
+  width: 344px; padding: 14px 16px; gap: 12px; border-radius: 18px;
+  background: rgba(250, 250, 250, .86); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; color: #111;
+}
+.dc-mc-n.mn:hover { background: rgba(255, 255, 255, .94); }
+.dc-mc-n.mn:focus { outline: none; }
+.dc-mc-n.mn:focus-visible { outline: 1px solid #111; outline-offset: 3px; }
+.dc-mc-n .mn-ic { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; }
+.dc-mc-n .mn-row { align-items: baseline; }
+.dc-mc-n .mn-row b { font-size: 14px; font-weight: 600; color: #111; }
+.dc-mc-n .mn-row span { font-size: 12px; color: #8C8C8C; }
+.dc-mc-n-t { margin-top: 1px; font-size: 13px; color: #3A3A3A; }
+.dc-mc-n-body { font-size: 15px; font-weight: 500; color: #111; }
+.dc-mc-n.open .dc-mc-n-body { margin-top: 10px; padding-top: 10px; border-top: .5px solid rgba(0, 0, 0, .12); }
+.dc-mc-n-hint { font-size: 11px; color: #8C8C8C; }
+
+/* ============================================================
+ * 2026-12-19 오리 이야기 인터뷰: 노란 'Q.' 'A.' — 노랑은 면으로, 글씨는 #111 (노랑 규칙)
+ *   Q. = 질문 앞 기존 표시를 노란 칩으로 · A. = 오리 답변 말풍선마다 맨 앞에 노란 칩
+ *   (예전: Q. 연한 회색 #8C8C8C · A. 없음)
+ * ============================================================ */
+/* 2026-12-19 되돌림 — 노랑이 과하다고 함. 아래 블록 꺼 둠 (다시 켜려면 @media not all 감싼 것 풀기) */
+@media not all {
+.dc[data-who="오리"] .dc-q b { display: inline-block; padding: 0 .28em; margin-right: .1em; background: var(--duck); color: #111 !important; line-height: 1.35; }
+.dc[data-who="오리"] .dc-tk .dc-tk-txt::before {
+  content: "A."; display: inline-block; margin-right: .45em; padding: 0 .28em;
+  background: var(--duck); color: #111; font-weight: 800; line-height: 1.35;
+}
+}
+
+/* 2026-12-19 기린 마감 달력 제목('스튜디오에서 본 마감' / '엔터사에서 본 마감'): Pretendard Bold (예전: 보통 굵기) */
+.dc-dl--v2 .dc-dl-lb { font-family: "Pretendard Variable", Pretendard, sans-serif !important; font-weight: 700 !important; }
+
+/* 2026-12-19 기린 마감 달력 → 다음 말풍선 간격 줄임 (달력 아래 빈 공간 약 275px → 약 115px) (예전: margin-bottom 0) */
+.dc-dl--v2 { margin-bottom: -160px; }
+.dc-dl--v2 + * { position: relative; z-index: 1; }
+
+/* 2026-12-19 댓글 창: 검정 '퇴근' 화면과 흰 크레딧 사이 독립 구간 (예전: 크레딧 맨 아래 .ef-cr-foot 다음, margin-top 64px) */
+.ef-gb { display: flex; justify-content: center; padding: 120px 24px 40px; background: #fff; }
+.ef-gb .gb { margin-top: 0; }
+
+/* ============================================================
+ * 2026-12-19 포스터 달력 (오리 B1 월간 .dc-mc--poster · 판다 넘김 .dc-flip--poster 공통 .pc)
+ *   흰 면 + 1px #111 테두리 · 각진 모서리 · 그림자·고리 없음 · 칸은 1px #111 격자
+ *   머리: 월 숫자만 800 76px / 아래 '2019  FEBRUARY  기해년'
+ *   요일: 한글 800 22px + 영문 600 9px
+ *   날짜: 평소 외곽선 숫자 800 34px, 사건 날은 꽉 찬 #111 + 아래 설명 9px (0.3초)
+ *   (예전: macOS 캘린더 창 .dc-mc-win · 둥근 넘김 카드 .dc-page + 고리 + 알약 '달력을 눌러보세요!' — js/descent.js DC.CAL_POSTER = false 로 되돌림)
+ * ============================================================ */
+.pc {
+  --pc-f: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+  width: min(540px, 92vw); margin: 0 auto; background: #fff; color: #111;
+  border: 1px solid #111; border-radius: 0; box-shadow: none; font-family: var(--pc-f); letter-spacing: 0; text-align: center;
+}
+.pc-head { padding: 22px 12px 16px; border-bottom: 1px solid #111; }
+.pc-m { display: block; font-size: 76px; font-weight: 800; letter-spacing: -4px; line-height: .9; }
+.pc-sub { display: flex; justify-content: center; gap: 28px; margin: 12px 0 0; font-size: 12px; line-height: 1; }
+.pc-sub b { font-weight: 700; } .pc-sub span { font-weight: 400; }
+.pc-week { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid #111; }
+.pc-week span { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; border-right: 1px solid #111; }
+.pc-week span:last-child { border-right: 0; }
+.pc-week b { font-size: 22px; font-weight: 800; line-height: 1; }
+.pc-week i { font-style: normal; font-size: 9px; font-weight: 600; letter-spacing: .04em; line-height: 1; }
+.pc .pc-grid { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; background: #fff; }
+.pc .pc-c {
+  position: relative; height: 64px; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff !important; box-shadow: none !important; border: 0; border-right: 1px solid #111; border-bottom: 1px solid #111; border-radius: 0;
+}
+.pc .pc-grid > div:nth-of-type(7n) { border-right: 0; }
+.pc .pc-grid > div:nth-last-of-type(-n+7) { border-bottom: 0; }
+.pc .pc-c::before, .pc .pc-c::after { content: none !important; }
+.pc .pc-n {
+  font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.02em;
+  color: transparent; -webkit-text-stroke: 1px #111; transition: color .3s ease;
+}
+.pc .pc-lb {
+  position: absolute; left: 0; right: 0; top: calc(50% + 17px + 4px); font-size: 9px; font-weight: 400; line-height: 1.1; color: #111;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; opacity: 0; transition: opacity .3s ease;
+}
+/* 넘김 달력: 사건 날 = 늘 꽉 찬 숫자 */
+.pc .pc-on .pc-n { color: #111; }
+.pc .pc-on .pc-lb { opacity: 1; }
+/* 월간 달력: 스크롤 단계마다 하나씩 꽉 찬 숫자로 (외곽선 → 채움 0.3초) */
+.dc-mc--poster .mc-hol .pc-n, .dc-mc--poster .mc-hol .pc-lb { transition-delay: calc(var(--k, 0) * var(--paint, 220ms)); }
+.dc-mc--poster.s2 .mc-con .pc-n, .dc-mc--poster.s3 .mc-hol .pc-n, .dc-mc--poster.s4 .mc-next .pc-n { color: #111; }
+.dc-mc--poster.s2 .lb-con, .dc-mc--poster.s3 .lb-hol, .dc-mc--poster.s3 .lb-seol, .dc-mc--poster.s4 .lb-next { opacity: 1; }
+.dc-mc--poster.s4 .mc-next .lb-hol, .dc-mc--poster.s4 .mc-next .lb-seol { opacity: 0; transition-delay: 0s; }
+.dc-mc--poster .dc-mc-wrap { width: auto; }
+/* 넘김 달력: 카드 쌓기 (같은 칸에 겹침 → 높이는 내용대로) */
+.dc-flip--poster .dc-flip-stack { display: grid; width: min(540px, 92vw); aspect-ratio: auto; }
+.dc-flip--poster .dc-flip-stack:focus-visible { outline: 1px solid #111; outline-offset: 6px; border-radius: 0; }
+.dc-flip--poster .dc-page.pc {
+  position: relative; inset: auto; grid-area: 1 / 1; width: 100%; padding: 0; display: block;
+  border-radius: 0; box-shadow: none !important; background: #fff; color: #111; font-family: var(--pc-f);
+}
+.dc-flip-foot { display: grid; justify-items: center; margin-top: 24px; }
+.dc-flip-foot > * { grid-area: 1 / 1; margin: 0; }
+.dc .dc-flip-hint2 { font-size: 14px; font-weight: 400; color: #111; transition: opacity .3s ease; }
+.dc-flip.done .dc-flip-hint2 { opacity: 0; }
+@media (max-width: 560px) { .pc-m { font-size: 56px; letter-spacing: -3px; } .pc .pc-n { font-size: 24px; } .pc .pc-c { height: 52px; } .pc-week b { font-size: 16px; } .pc .pc-lb { top: calc(50% + 12px + 3px); } }
+@media (max-height: 760px) { .pc .pc-c { height: 52px; } .pc-head { padding: 14px 12px 12px; } .pc-m { font-size: 60px; } }
+@media (prefers-reduced-motion: reduce) { .pc .pc-n, .pc .pc-lb { transition: none !important; } }
+/* 포스터 달력의 오리 표정 도장: 작게, 칸 오른쪽 위 모서리, 그림자 없이 1px 선 */
+.dc-mc--poster .dc-mc-face { --mc-face: 24px; box-shadow: 0 0 0 1px #111; }
+/* 외곽선 숫자: 고정 굵기 Pretendard (가변 글꼴은 '4' 같은 숫자 안쪽에 겹친 선이 보임) */
+.pc .pc-n { font-family: Pretendard, "Pretendard Variable", sans-serif; }
+
+/* 2026-12-19 확인창(인트로 · 엔딩) 빈 공간 줄임: 폭 520 → 420px, 위아래 72 → 48px, 글–버튼 40 → 32px (예전 값은 위 '확인창 = 작업실 미션 카드 무드' 블록) */
+.dlg { width: min(420px, 90vw) !important; padding: 48px 32px !important; }
+.dlg .dlg-btns { margin-top: 32px !important; }
+.ph-toast--dlg .dlg { padding: 36px 32px !important; }
+
+/* 2026-12-19 '아니오'(인트로) · '예'(엔딩) 누르면: 휴대폰 진동처럼 짧고 잘게 떨림 (예전: style.css dlgShake 좌우 ±.6em 크게 흔들림) */
+.dlg.shake { animation: dlgBuzz .36s linear both !important; }
+@keyframes dlgBuzz {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-2px, 1px); } 20% { transform: translate(2px, -1px); }
+  30% { transform: translate(-2px, 0); }   40% { transform: translate(2px, 1px); }
+  50% { transform: translate(-1.5px, -1px); } 60% { transform: translate(1.5px, 0); }
+  70% { transform: translate(-1px, 1px); } 80% { transform: translate(1px, -1px); } 90% { transform: translate(-.5px, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .dlg.shake { animation: none !important; } }
+
+/* 2026-12-19 오리 월간 달력 누르는 방식: 달력 바로 바깥 위 안내 + 스티커가 눌리는 버튼 (예전: 스크롤 4단계, 스티커는 눌리지 않음) */
+.dc-mc-wrap { position: relative; }
+.dc .dc-mc-hint { margin: 0 0 14px; text-align: center; font-size: 14px; font-weight: 400; color: #111; transition: opacity .3s ease; }
+.dc-mc.touched .dc-mc-hint { opacity: 0; }
+.dc-mc.is-click .dc-mc-face { pointer-events: auto; cursor: pointer; }
+.dc-mc.is-click:not(.touched) .dc-mc-face { animation: mcFacePulse 1.4s ease-in-out infinite; }
+@keyframes mcFacePulse { 0%, 100% { box-shadow: 0 0 0 1px #111; } 50% { box-shadow: 0 0 0 1px #111, 0 0 0 5px rgba(17, 17, 17, .12); } }
+.dc-mc.is-click .dc-mc-face:focus-visible { outline: 1px solid #111; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .dc-mc.is-click .dc-mc-face { animation: none !important; } }
+.dc-mc--poster.is-click .dc-mc-face { --mc-face: 32px; }   /* 누르기 쉽게 조금 크게 */
+/* 2026-12-19 메일 알림 아이콘(오리 노랑 메일 앱): 40×40 r10 + 안쪽 얇은 테두리 (예전: 동물 색 면 + 검정 선 봉투) */
+.dc-mc-n .mn-ic { width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12); position: relative; }
+.dc-mc-n .mn-ic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12); pointer-events: none; }
+
+/* 2026-12-19 오리 새벽 전화: 받으면 '연결음 · · ·'(점 깜빡) → 말풍선 0.3초 페이드인 (예전: 스크롤 따라 opacity) */
+.dc-call--ph .ph-after { opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; }
+.dc-call--ph .ph-after.is-connecting, .dc-call--ph .ph-after.is-said { opacity: 1; transform: none; }
+.dc-call--ph .ph-after.is-connecting { color: #8C8C8C; }
+.dc-call--ph .ph-after.is-connecting::after { content: ""; display: inline-block; width: 1.6em; text-align: left; animation: phDots 1.2s steps(4, end) infinite; }
+@keyframes phDots { 0% { content: ""; } 25% { content: " ·"; } 50% { content: " · ·"; } 75%, 100% { content: " · · ·"; } }
+@media (prefers-reduced-motion: reduce) { .dc-call--ph .ph-after.is-connecting::after { animation: none; content: " · · ·"; } }
+
+/* 2026-12-19 짧은 인용(오리 '엔터랑 작업? 저는 이제 안 해요.' · 판다 '아, 그냥 시키는 대로…' 등 keyq · quote): 말은 Bold, '— 사람'은 Light
+ *   (예전: keyq 는 '— 오리' 줄까지 700 이었음) */
+.dc .dc-keyq p:not(.dc-said), .dc .dc-quote blockquote { font-weight: 700 !important; }
+.dc .dc-keyq p.dc-said, .dc .dc-quote p.dc-said { font-weight: 300 !important; }
+
+/* 2026-12-19 판다 폴더 = macOS 초록 폴더 → 이름표도 Finder 처럼(시스템 글씨 · 둥근), 부드럽게 톡 (바로 전: 픽셀 노란 폴더 + 고정폭 사각 이름표 + 뚝뚝 끊기는 움직임) */
+.dc-files .dc-file { gap: 4px; transition: opacity .3s ease, transform .5s cubic-bezier(.2, 1.3, .4, 1); }
+.dc-files .dc-file-ic svg { width: 96px; height: 77px; image-rendering: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .1)); }
+.dc-files .dc-file-n { margin-top: 0; padding: 2px 7px; border-radius: 5px; background: rgba(255, 255, 255, .92); color: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, sans-serif; font-size: 12px; }
+.dc-files .dc-file.is-last .dc-file-n { background: #111; color: #fff; }
+@media (max-width: 700px) { .dc-files .dc-file-ic svg { width: 68px; height: 54px; } }
+
+/* 2026-12-19 판다 형광펜: 초록 바탕 + 흰 글씨 (예전: 초록 바탕 + 검정 글씨 — 잘 안 보인다고 함) */
+.dc[data-who="판다"] .dc-bub mark, .dc[data-who="판다"] .dc-hl { background: var(--panda, #38C54B); color: #fff !important; }
+
+/* 2026-12-19 판다 넘김 달력: 마지막 장까지 넘기면 달력이 살짝 흐려지고 그 위 가운데 '그렇게 1년이라는 시간이 지났다.' Bold
+ *   (예전: 달력 아래에 보통 굵기 caption) */
+.dc-flip-box { position: relative; }
+.dc-flip--poster .dc-flip-stack { transition: filter .6s ease, opacity .6s ease; }
+.dc-flip--poster.done .dc-flip-stack { filter: blur(4px); opacity: .55; }
+.dc .dc-flip-cap.dc-flip-cap--over {
+  position: absolute; inset: 0; margin: 0; display: grid; place-items: center; pointer-events: none; z-index: 60;
+  font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: clamp(22px, 2.4vw, 32px); font-weight: 700 !important; font-style: normal; letter-spacing: -0.02em; color: #111;
+}
+.dc-flip--poster.done .dc-flip-hint2 { opacity: 0; }
+
+/* 2026-12-19 기린 비교 표(스튜디오 vs 엔터사): 분홍 키컬러 — 엔터사 열 머리 분홍 면 + 흰 글씨, 엔터사 칸 연분홍, 표 아래·머리 선 분홍, 항목 이름 진분홍
+ *   (예전: 검정 테두리 · 회색 글씨, 키컬러 없음) */
+.dc[data-who="기린"] .dc-cmp-t { border-color: var(--giraffe, #ED2A69) !important; }
+.dc[data-who="기린"] .dc-cmp-t thead th { border-bottom: 1.5px solid var(--giraffe, #ED2A69); }
+.dc[data-who="기린"] .dc-cmp-t thead th.dc-cmp-hot { background: var(--giraffe, #ED2A69); color: #fff; }
+.dc[data-who="기린"] .dc-cmp-t tbody td:last-child { background: rgba(237, 42, 105, .07); }
+.dc[data-who="기린"] .dc-cmp-t tbody th { color: var(--giraffe-t, #B8164A); }
+
+/* 2026-12-19 기린 울타리 그림 아래 문장: 한 줄 · Bold · 조금 아래로 (좁은 화면에선 자연스럽게 줄바꿈) (예전: 3줄 · Regular) */
+.dc .dc-fence-t { margin-top: clamp(48px, 8vh, 96px) !important; font-weight: 700 !important; line-height: 1.6;   /* 2026-12-19 글씨 크기는 예전 그대로 (잠깐 clamp(15px,1.35vw,20px) 로 줄였다가 되돌림) */ text-align: center; word-break: keep-all; white-space: nowrap; }
+@media (max-width: 1100px) { .dc .dc-fence-t { white-space: normal; max-width: 92vw; margin-left: auto; margin-right: auto; } }
+
+/* 2026-12-19 기린 마감 달력: '엔터사에서 본 마감'(바뀐 뒤 제목)은 분홍 키컬러 글씨 (예전: 검정) */
+.dc-dl--v2 .dc-dl-lb2 { color: var(--giraffe, #ED2A69) !important; }
+
+/* 2026-12-19 엔딩 '방금 당신이 받은 말들은 모두, 실제로 누군가 들은 말입니다.': 다른 문장들과 비슷하게 줄임 (바로 전: 인터뷰 크기 × 1.35 ≈ 26px Bold) */
+.ef-list .ef-list-t.quiet-line { font-size: 16px !important; font-weight: 700 !important; line-height: 1.5 !important; }
+
+/* 2026-12-19 '전화를 끊을 수 없습니다.'(끊기 누를 때마다 쌓이는 문구): 검은 배경 위 흰 글씨 · 반응형 (예전: 글씨 색이 배경을 따라가서 검정 위에서 안 보임) */
+.ph-box--card .ph-log, .dc-call--ph .ph-log, .ex-phone-wrap .ph-log { color: #fff !important; font-size: clamp(12px, 1.1vw, 15px) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+@media (max-width: 700px) { .ph-box--card .ph-log p, .dc-call--ph .ph-log p, .ex-phone-wrap .ph-log p { white-space: normal; text-align: right; } }
+
+/* 2026-12-19 작업실 뒤 검은 화면 두 문장('…도착지는 외주 스튜디오입니다.' / '외주 스튜디오에서 일하는 사람들은…'): 너무 작다고 해서 인터뷰 말풍선 크기(19px)로
+ *   (원인: 크기를 --dc-fs 로 줬는데 작업실 화면에는 그 값이 없어서 ui.css 14px 가 남았음) */
+.ch-stage .ch-words .ch-outro.quiet-line, .ch-dark .ch-outro.quiet-line,
+.ch-stage .ch-words .ch-outro--q.quiet-line, .ch-dark .ch-outro--q.quiet-line { font-size: clamp(16px, 1.4vw, 19px) !important; line-height: 1.62 !important; }
+@media (max-width: 700px) { .ch-outro, .ch-outro--q { white-space: normal !important; } }
+
+/* 2026-12-19 작업실 끝: 마지막 '확인 부탁드립니다.' + 안 읽음 → 화면 전체가 흐려지며(blur) 서서히 검게 → '시간을 가리지 않는…' */
+.ex-stage > *:not(.ex-fadeveil) { transition: filter var(--fade, 2600ms) ease; }
+.ex-stage.is-fadeout > *:not(.ex-fadeveil):not(.ex-after) { filter: blur(8px); }
+.ex-fadeveil { position: fixed; inset: 0; z-index: 9000; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--fade, 2600ms) ease; }
+.ex-stage.is-fadeout .ex-fadeveil { opacity: 1; }
+.ex-stage.is-end .ex-fadeveil { opacity: 0; transition: opacity .8s ease .4s; }
+
+/* 2026-12-19 작업실 뒤 두 번째 문장('외주 스튜디오에서 일하는 사람들은…'): 스크롤로 다 떠오르면 흰색으로 빡 밝아짐 (예전: 계속 rgba(255,255,255,.55) 회색) */
+.ch-stage .ch-words .ch-outro--q.quiet-line, .ch-dark .ch-outro--q.quiet-line { transition: color .25s ease, text-shadow .6s ease; }
+.ch-stage .ch-words .ch-outro--q.quiet-line.is-lit, .ch-dark .ch-outro--q.quiet-line.is-lit { color: #fff !important; animation: outroFlash .7s ease-out 1; }
+@keyframes outroFlash { 0% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); } 25% { text-shadow: 0 0 18px rgba(255, 255, 255, .85); } 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .ch-outro--q.is-lit { animation: none !important; } }
+
+/* 2026-12-19 엔딩 검은 화면 두 줄('…지금 이 순간에도, 누군가는…' / '방금 당신이 받은 말들은 모두…'): 같은 크기·같은 굵기로 맞춤
+ *   (바로 전: 위 = 인터뷰 크기 Regular, 아래 = 16px/26px Bold) */
+.ef .ef-intro-l.quiet-line, .ef-list .ef-list-t.quiet-line, .ef-intro-l.quiet-line, .ef-list-t.quiet-line {
+  font-family: var(--dc-sys, "Pretendard Variable", Pretendard, sans-serif) !important;
+  font-size: clamp(18px, 1.7vw, 24px) !important; font-weight: 600 !important; line-height: 1.55 !important; letter-spacing: 0 !important;
+}
+
+/* 2026-12-19 엔딩 끝 '내일도 가능하시죠?' / '오늘은 마칩니다.': 동물 인용("노비 일은 역시…")과 같은 글씨체·크기·굵기 (바로 전: 같은 크기 Regular 400) */
+.ef .ef-line.quiet-line { font-family: var(--dc-sys) !important; font-size: var(--dc-fs, 19px) !important; font-weight: 700 !important; line-height: 1.62 !important; letter-spacing: 0 !important; }
+
+/* ==========================================================
+ * 2026-12-19 새 엔딩 앞부분 (js/ending.js EF.TRI .ef-tri):
+ *   검정 + 삼각형 세 동물(위 기린 · 아래 왼쪽 판다 · 아래 오른쪽 오리) → 가운데 문장 한 줄씩
+ *   → '이제 다시, 당신의 차례입니다.' → '작업실로 돌아가는 중...' → 흰 화면 → 흰 작업실(내 1차 포스터 .ef-desk) → 퇴근하기
+ *   (예전 '열람 완료 도장' · '검정 화면 문장 4줄 .ef-intro' · 받은 말 목록 .ef-list 는 코드 그대로, EF.TRI / EF.LIST 로 숨김)
+ * ========================================================== */
+.ef-tri { position: relative; height: 100vh; height: 100svh; background: var(--bg, #fff); transition: background-color .8s ease; }
+.ef-tri.on { background: #000; }
+.ef-tri-stage { position: relative; height: 100%; overflow: hidden; display: grid; place-items: center; color: #fff; }
+.ef-tri-box { --side: min(360px, 58vw); --fig: calc(var(--side) * .42); position: relative; width: var(--side); height: calc(var(--side) * .866); translate: 0 calc(var(--side) * .866 * -.08); }
+.ef-tri-a { position: absolute; margin: 0; width: var(--fig); display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translate(-50%, -50%);
+  opacity: 0; transition: opacity .5s ease; }
+.ef-tri-a--top { left: 50%; top: 0; }
+.ef-tri-a--left { left: 0; top: 100%; }
+.ef-tri-a--right { left: 100%; top: 100%; }
+.ef-tri-a img { display: block; width: 100%; height: auto; }
+.ef-tri-a figcaption { font: 400 12px/1.3 "Pretendard Variable", Pretendard, sans-serif; color: #fff; }
+.ef-tri.figs .ef-tri-a { opacity: 1; transition-delay: calc(var(--n, 0) * 300ms); }
+.ef-tri-lines { position: absolute; left: 50%; top: 66.7%; width: max-content; max-width: calc(100vw - 48px); transform: translate(-50%, -50%); text-align: center; }
+.ef-tri-l.quiet-line, .ef .ef-tri-l.quiet-line { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: calc(100vw - 48px); margin: 0;
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif !important; letter-spacing: .01em !important; color: #fff !important; text-align: center; word-break: keep-all;
+  opacity: 0; transition: opacity .4s ease; }
+.ef .ef-tri-l.quiet-line.in { opacity: 1; }
+.ef-tri.is-out .ef-tri-a, .ef-tri.is-out .ef-tri-l { opacity: 0 !important; transition: opacity .5s ease !important; transition-delay: 0s !important; }
+.ef-tri-turn.quiet-line, .ef-tri-back { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; width: max-content; max-width: calc(100vw - 48px); text-align: center;
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif !important; letter-spacing: .01em !important; color: #fff !important; opacity: 0; transition: opacity .4s ease; }
+.ef-tri.is-turn .ef-tri-turn.quiet-line, .ef-tri.is-back .ef-tri-back { opacity: 1; }
+.ef-tri-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 1.5s ease; }
+.ef-tri.is-white .ef-tri-white { opacity: 1; }
+@media (max-width: 600px) { .ef-tri-l.quiet-line { width: calc(100vw - 48px); } }
+
+/* 흰 작업실: 내 1차 포스터 + 파일 이름 + '수정 요청 대기 중'(깜빡임) → 'DESK_HOLD' 뒤 '오늘 작업은 여기까지.' + [퇴근하기] */
+.ef-desk { display: none; flex-direction: column; align-items: center; gap: 8px; }
+.ef-stage.has-desk .ef-desk { display: flex; }
+.ef-desk-poster { width: 160px; height: 213px; }
+.ef-desk .ef-desk-shot { width: 160px !important; height: 213px !important; max-width: none; box-shadow: 0 0 0 1px #DADADA !important; pointer-events: none; transition: none; }
+.ef-desk .ef-desk-shot .ex-handle, .ef-desk .ef-desk-shot .ex-selbox { display: none !important; }
+.ef-desk .ef-desk-shot .ex-obj { outline: none !important; animation: none !important; cursor: default; }
+.ef-desk-blank { background: #fff; }
+.ef-desk-file { margin: 6px 0 0; font: 500 13px/1.3 "Pretendard Variable", Pretendard, sans-serif; color: #111; }
+.ef-desk-st { margin: 0; font: 400 12px/1.3 "Pretendard Variable", Pretendard, sans-serif; color: #888; animation: deskBlink 1.2s steps(2, jump-none) infinite; }
+@keyframes deskBlink { 0% { opacity: 1; } 100% { opacity: .2; } }
+.ef-stage.has-desk .ef-center-t, .ef-stage.has-desk .ef-go { transition: opacity .6s ease; }
+.ef-stage.has-desk:not(.desk-done) .ef-center-t, .ef-stage.has-desk:not(.desk-done) .ef-go { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ef-tri, .ef-tri-a, .ef-tri-l, .ef-tri-turn, .ef-tri-back, .ef-tri-white { transition: none !important; } .ef-desk-st { animation: none; } }
+
+/* 2026-12-19 돌아가는 별: 처음 '작업실을 여는 중...' = 흰 별 시계 방향 / 마지막 '작업실로 돌아가는 중...' = 회색 별 반대 방향
+ *   (바로 전: 처음 별은 --strong #3A3A3A 회색, 마지막에는 별 없음) */
+.open-cover .open-cover-star path { fill: #fff !important; stroke: #fff !important; }
+.ef-tri-back { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ef-tri-back .open-cover-t { margin: 0; color: #fff; font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: .01em; }
+.ef-tri-star { animation: openStar 1.6s linear infinite reverse !important; }
+.ef-tri-star path { fill: #8A8A8A !important; stroke: #8A8A8A !important; }
+@media (prefers-reduced-motion: reduce) { .ef-tri-star { animation-duration: 6s !important; } }
+
+/* 2026-12-19 첫 화면 '화면을 눌러 시작하기' (js/scenes.js START_GATE): 누르면 소리가 열리고 첫 알림부터 띠링 */
+.open-gate { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; width: 100%; border: 0; margin: 0; padding: 0;
+  background: var(--bg, #fff); color: #111; cursor: pointer; transition: opacity .45s ease; -webkit-tap-highlight-color: transparent; }
+.open-gate:focus { outline: none; }
+.open-gate.is-out { opacity: 0; pointer-events: none; }
+.open-gate .open-gate-t.quiet-line { color: #111 !important; animation: gateBlink 1.4s ease-in-out infinite; }
+@keyframes gateBlink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .open-gate .open-gate-t { animation: none; } .open-gate { transition: none; } }
+
+/* 2026-12-19 돌아가는 별: 뾰족한 모서리 (예전: 테두리 1.6px 둥근 모서리) */
+.open-cover-star path, .ef-tri-star path { stroke: none !important; stroke-width: 0 !important; }

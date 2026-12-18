@@ -1,0 +1,458 @@
+/* ==========================================================
+ * 사이트 공통 작은 장치 (js/ui.js, js/flow.js)
+ *   색 규칙: 흰색 · 검정 · 회색 단계 · #1100ff(갑의 것: 클라이언트 메시지, 알림, 카운터 숫자)만
+ * ========================================================== */
+:root { --gap-key: #1100ff; }   /* 갑의 색 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- 안내 알약 "스크롤해서 계속 보기 ↓" (흰 바탕 검은 글씨, 화살표만 파랑) ---------- */
+.cue-pill {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0;
+  padding: 7px 14px 7px 16px; border-radius: 999px;
+  background: #fff; color: #000;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 6px 18px rgba(0, 0, 0, .1);
+  font-family: var(--dc-sys, -apple-system, sans-serif); font-size: 13px; font-weight: 600; letter-spacing: 0; white-space: nowrap;
+}
+.cue-arrow { display: inline-block; color: var(--gap-key); font-size: 1.1em; animation: cueBob 1.5s ease-in-out infinite; }
+@keyframes cueBob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+/* 검은 배경 장면: 흰색 버전 */
+.cue-pill.is-dark, .is-dark > .cue-pill {
+  background: rgba(255, 255, 255, .08); color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.cue-pill.is-dark .cue-arrow, .is-dark > .cue-pill .cue-arrow { color: #fff; }
+
+/* 4초 멈추면 뜨는 공통 안내 (화면 가운데 아래) */
+.hint {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 900;
+  transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.hint.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 받은 연락 카운터 (왼쪽 아래) ---------- */
+.cnt {
+  position: fixed; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 900;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, .86); color: #000;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+  font-family: var(--dc-sys, -apple-system, sans-serif); font-size: 12px; font-weight: 500; letter-spacing: 0;
+  opacity: 0; pointer-events: none; transition: opacity .4s ease, background-color .4s, color .4s;
+}
+.cnt.on { opacity: 1; }
+.cnt b { display: inline-block; min-width: 1.2em; text-align: center; color: var(--gap-key); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cnt b.bump { animation: cntBump .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes cntBump { 40% { transform: scale(1.45); } }
+.cnt.is-dark { background: rgba(30, 30, 32, .7); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+.cnt.is-dark b { color: #fff; text-decoration: underline; text-decoration-color: var(--gap-key); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* 대화(메시지 앱) 화면에서는 말풍선·입력창과 겹치지 않게 왼쪽 위로 */
+html.in-chat .cnt { bottom: auto; top: 14px; }
+
+/* 동물 그림은 흑백 (그림 파일 속 파란 땀방울 등도 회색으로). 원래 색으로 보려면 이 줄을 지우면 됨 */
+/* (동물 그림 흑백 처리는 없앰 — 원래 색 그대로) */
+
+/* ==========================================================
+ * 아웃트로 (js/flow.js)
+ * ========================================================== */
+.ed { position: relative; background: #fff; color: #000; font-family: var(--dc-font, "Pretendard Variable", Pretendard, sans-serif); }
+.ed-from { width: 100%; }
+.ed-count {
+  min-height: 100vh; min-height: 100svh; padding: 0 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
+}
+.ed-count-t { font-size: clamp(18px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all; }
+.ed-count-n { font-size: clamp(64px, 12vw, 180px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+.ed-count-n b { color: var(--gap-key); font-variant-numeric: tabular-nums; }
+.ed-last {
+  min-height: 100vh; min-height: 100svh; padding: 10vh 20px 24vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+}
+.ed-noti { position: relative; width: min(480px, 100%); font-size: var(--dc-fs, 16px); padding-right: 80px; }
+.ed-reply {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  height: 30px; padding: 0 13px; border-radius: 999px; border: 0; cursor: pointer;
+  background: #000; color: #fff; font: 600 13px/1 var(--dc-sys, -apple-system, sans-serif); letter-spacing: 0;
+}
+.ed-reply:hover { background: #333; }
+.ed-reply:focus-visible { outline: 3px solid rgba(0, 0, 0, .3); outline-offset: 2px; }
+.ed-chat { width: min(480px, 100%); display: flex; flex-direction: column; gap: 10px; font-family: var(--dc-sys, -apple-system, sans-serif); }
+.ed-chat[hidden] { display: none; }
+.ed-list { display: flex; flex-direction: column; gap: 6px; font-size: clamp(15px, 1.3vw, 18px); }
+.ed-input { width: 100% !important; padding: 0 !important; }
+.ed-field { display: block; cursor: text; }
+.ed-in { width: 100%; border: 0; outline: 0; background: none; padding: 0; font: inherit; color: inherit; }
+.ed-in::placeholder { color: rgba(0, 0, 0, .3); }
+.ed-input.sent .ed-in { color: rgba(0, 0, 0, .3); }
+.ed-send { border: 0; cursor: pointer; }
+.ed-line { font-size: clamp(16px, 1.6vw, 20px); color: rgba(0, 0, 0, .55); text-align: center; word-break: keep-all; }
+.ed .sr { opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.ed .sr.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cue-arrow, .cnt b.bump { animation: none; }
+  .hint, .cnt, .ed .sr { transition: none; }
+}
+
+/* ==========================================================
+ * 2026-12-17 인트로 아이메시지 — 색만 #1100FF 로 (모양·크기·간격·애니메이션은 그대로)
+ *   예전 색은 원래 규칙에 그대로 남아 있음: css/style.css(.nt-*) · css/finder.css(.ch-*, .ms--*) ·
+ *   css/descent.css(.ch-input) · css/experience.css(.ex-dm-*, .ex-msg-*)
+ *   테두리는 크기가 바뀌지 않게 inset 1px 선(box-shadow)으로 그림
+ * ========================================================== */
+
+/* ---- 알림이 쌓이는 화면 ---- */
+.nt-stage { background: #fff; box-shadow: 0 0 0 8px #fff; }   /* (예전: 쌓일수록 검게) */
+.nt-stage::before { background: none; }                       /* (예전: 붉은 기운) */
+.nt-cue { color: #000; }
+.nt, .nt.is-hot {
+  background: #fff; color: #000;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--c-time);                   /* 그림자·유리 없이 1px 선 */
+}
+.nt-time, .nt.is-hot .nt-time { color: var(--c-time); }
+.nt-icon { filter: none; }
+.nt-icon svg rect { fill: var(--c-time); }                     /* 앱 아이콘 바탕 (예전 초록 그라데이션), 말풍선은 흰색 그대로 */
+/* 부재중 전화만 반전 */
+.nt--call, .nt--call.is-hot { background: var(--c-time); color: #fff; box-shadow: inset 0 0 0 1px var(--c-time); }
+.nt--call .nt-time, .nt--call.is-hot .nt-time { color: #fff; }
+.nt--call .nt-icon svg rect { fill: #fff; }
+.nt--call .nt-icon svg path { fill: var(--c-time); }
+
+/* ---- 대화 화면: #/chat(.ch-scene) · 작업실 메시지 창(.ex-dm) · 마지막 대화 창(.ex-msg) ---- */
+.ch-stage, .ex-dm, .ex-msg-win { background: #fff; color: #000; }
+.ch-head, .ex-msg-head { background: #fff; border-bottom-color: var(--c-time); }
+.ex-dm-head { border-bottom-color: var(--c-time); }
+.ch-ava, .ex-msg-ava, .ex-dm-ava { background: var(--c-time); color: #fff; }
+.ch-name i, .ex-dm-x { color: var(--c-time); }
+.ch-tap, .ch-cue { color: var(--c-sub); }
+.ch-tap.nudge { color: #000; }
+
+/* 내 말풍선 */
+:is(.ch-scene, .ex-msg-list) .ms--me,
+:is(.ch-scene, .ex-msg-list) .ms--me::before { background: var(--c-time); color: #fff; }
+:is(.ch-scene, .ex-msg-list) .ms--me::after { background: #fff; }
+.ex-dm-m--me .ex-dm-b { background: var(--c-time); color: #fff; }
+/* 상대 말풍선: 흰 면 + 1px 선 + 검정 글씨 (꼬리까지 선이 이어지게 꼬리를 mask 로 같은 모양으로 깎고 선은 drop-shadow 1px) */
+:is(.ch-scene, .ex-msg-list) .ms--them {
+  background: #fff; color: #000;
+  filter: drop-shadow(1px 0 0 var(--c-time)) drop-shadow(-1px 0 0 var(--c-time)) drop-shadow(0 1px 0 var(--c-time)) drop-shadow(0 -1px 0 var(--c-time));
+}
+:is(.ch-scene, .ex-msg-list) .ms--them::before {
+  background: #fff;
+  -webkit-mask: linear-gradient(to right, transparent .4em, #000 .4em) 0 0 / 100% 100% no-repeat,
+                radial-gradient(circle at -.15em 0, transparent .55em, #000 calc(.55em + .5px)) 0 100% / 100% .55em no-repeat;
+          mask: linear-gradient(to right, transparent .4em, #000 .4em) 0 0 / 100% 100% no-repeat,
+                radial-gradient(circle at -.15em 0, transparent .55em, #000 calc(.55em + .5px)) 0 100% / 100% .55em no-repeat;
+}
+:is(.ch-scene, .ex-msg-list) .ms--them::after { display: none; }   /* (예전: 흰 조각으로 꼬리를 깎음 — 위 mask 가 같은 모양을 냄) */
+.ex-dm-m--them .ex-dm-b { background: #fff; color: #000; box-shadow: inset 0 0 0 1px var(--c-time); }
+.ex-dm-m--img .ex-dm-b { box-shadow: none; }
+/* 입력 중 … */
+:is(.ch-scene, .ex-msg-list) .ms--typing i, .ex-dm-typing i { background: var(--c-sub); }
+
+/* 상태 · 날짜 · 시간 */
+:is(.ch-scene, .ex-msg-list) .ms--read, .ex-dm-read { color: var(--c-time); }
+:is(.ch-scene, .ex-msg-list) .ms--time, .ex-dm-date, .ex-dm-m time { color: var(--c-sub); }
+
+/* 입력창 · 보내기 */
+.ch-field, .ex-dm-field, .ex-dm-field:focus-within { background: #fff; border-color: var(--c-time); }
+.ch-ph, .ex-dm-in::placeholder { color: var(--c-sub); }
+.ex-dm-in { color: #000; }
+.ch-caret { background: var(--c-time); }
+.ch-send, .ch-field.has + .ch-send, .ch-send.press { background: var(--c-time); color: #fff; }
+.ex-dm-input .ex-send { background: color-mix(in srgb, var(--c-time) 40%, #fff); color: #fff; }   /* 보낼 수 없을 때 (예전 #9cc4ff 연파랑 자리) */
+.ex-dm-input .ex-send.ready { background: var(--c-time); }
+.ex-dm-att { background: #fff; color: var(--c-time); }
+.ex-dm-att-ic { box-shadow: 0 0 0 1px var(--c-time); }
+.ex-msg:focus-visible .ex-msg-win { outline-color: var(--c-time); }
+@keyframes exDmPing { 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-time) 40%, transparent), 0 24px 60px rgba(0, 0, 0, .16); } }
+
+/* ---- 2026-12-17 "끊임없는 알람" 확인창도 같은 색으로 (예전: 검은 창 #1c1c1e + 빨간 '네' #D70015 — css/style.css .dlg-*) ---- */
+.dlg { background: #fff; color: #000; box-shadow: inset 0 0 0 1px var(--c-time); }
+.dlg-icon { filter: none; }
+.dlg-icon svg rect { fill: var(--c-time); }                   /* 사람 아이콘 바탕 (예전 회색 그라데이션), 사람은 흰색 그대로 */
+.dlg-btn { background: #fff; color: var(--c-time); box-shadow: inset 0 0 0 1px var(--c-time); }   /* 아니오 */
+.dlg-yes { background: var(--c-time); color: #fff; }                                              /* 네 */
+.dlg-btn:hover { filter: none; background: var(--c-time); color: #fff; }
+.dlg-yes:hover { background: #000; }
+.dlg-btn:focus-visible { outline-color: color-mix(in srgb, var(--c-time) 45%, transparent); }
+/* 2026-12-17 작업실(검정 바탕) 위 '받은 연락 N통': 테두리·글씨가 묻히지 않게 */
+body[data-route="landing"] .cnt.is-dark, body[data-route="experience"] .cnt.is-dark { background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
+
+/* ==========================================================
+ * 2026-12-17 조용한 한 줄 (.quiet-line) — '작업실을 여는 중...'(.open-cover-t)과 엔딩 문장이 같이 씀
+ *   흰 바탕이면 검정, 검정 바탕이면 흰색
+ * ========================================================== */
+.quiet-line {
+  margin: 0; color: #000; white-space: nowrap;
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; font-style: normal; letter-spacing: .01em;
+}
+.open-cover .quiet-line, .ef-list .quiet-line, .ef-black .quiet-line { color: #fff; }
+
+/* ==========================================================
+ * 2026-12-17 스크롤 안내: 테두리 없는 "scroll ↓" (예전 알약 모양은 위 .cue-pill 규칙)
+ *   위치·나타나고 사라지는 타이밍은 그대로
+ * ========================================================== */
+.cue-pill, .cue-pill.is-dark, .is-dark > .cue-pill {
+  gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: #000; text-transform: lowercase;
+  font: 400 12px/1 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: .04em;
+}
+.cue-pill.is-dark, .is-dark > .cue-pill { color: #fff; }
+.cue-arrow, .cue-pill.is-dark .cue-arrow, .is-dark > .cue-pill .cue-arrow { display: inline-flex; color: currentColor; font-size: 0; line-height: 0; }
+.cue-arrow svg { width: 10px; height: 12px; display: block; }
+
+/* ==========================================================
+ * 2026-12-17 메시지 창 말풍선 색 되돌리기 (작업실 A사 메시지 창 .ex-dm / .ex-msg + 인트로 대화 .ch-scene)
+ *   파랑(#1100FF)은 보낸 말풍선 · 프로필 원 · 보내기 버튼 세 군데에만. 나머지는 원래 아이메시지 회색
+ *   (위의 '인트로 아이메시지 — 색만 #1100FF' 블록을 이 규칙들이 덮음)
+ * ========================================================== */
+/* 받은 말풍선: 회색 면, 테두리 없음, 꼬리도 원래 방식(흰 조각으로 깎기) */
+:is(.ch-scene, .ex-msg-list) .ms--them { background: #E9E9EB; color: #000; filter: none; }
+:is(.ch-scene, .ex-msg-list) .ms--them::before { background: #E9E9EB; -webkit-mask: none; mask: none; }
+:is(.ch-scene, .ex-msg-list) .ms--them::after { display: block; background: #fff; }
+.ex-dm-m--them .ex-dm-b { background: #E9E9EB; color: #000; box-shadow: none; }
+/* 상단 바 구분선 · 닫기 · › */
+.ch-head, .ex-msg-head, .ex-dm-head { border-bottom: 1px solid #E5E5EA; }
+.ex-dm-x, .ch-name i { color: #8E8E93; }
+/* 입력창 */
+.ch-field, .ex-dm-field, .ex-dm-field:focus-within { border-color: #D1D1D6; }
+.ch-caret { background: #000; }
+.ex-dm-att { background: none; color: #000; }
+.ex-dm-att-ic { box-shadow: 0 0 0 1px #8E8E93; }
+/* 날짜·시간 · 읽음 */
+:is(.ch-scene, .ex-msg-list) .ms--time, .ex-dm-date, .ex-dm-m time { color: #8E8E93; }
+:is(.ch-scene, .ex-msg-list) .ms--read, .ex-dm-read { color: #8E8E93; }
+.ex-msg:focus-visible .ex-msg-win { outline-color: rgba(0, 0, 0, .25); }
+@keyframes exDmPing { 30% { box-shadow: 0 0 0 3px rgba(0, 0, 0, .12), 0 24px 60px rgba(0, 0, 0, .16); } }
+
+/* ==========================================================
+ * 2026-12-17 이탤릭(기울임) 전부 없앰 — 사이트 전체 똑바른 글씨
+ *   (예전 font-style: italic 규칙들은 각 css 에 그대로 남아 있음: lineup .lu-title, descent .ch-outro 등)
+ * ========================================================== */
+*, *::before, *::after { font-style: normal !important; font-synthesis-style: none; }
+.skw { transform: none; }                                               /* 예전 skewX(-9deg) */
+@keyframes dcJit { 0% { transform: translate(3px, -1px); } 50% { transform: translate(-3px, 1px); } 100% { transform: none; } }   /* 예전 skewX 흔들림 */
+
+/* 2026-12-17 작업실 뒤 검은 화면 두 문장('시간을 가리지 않는…' / '과연 이 연락들의…')도 '작업실을 여는 중...'과 같은 글씨
+ *   (예전 크기·굵기는 css/finder.css .ch-outro · css/descent.css .ch-words .ch-outro 에 그대로) */
+.ch-stage .ch-words .ch-outro.quiet-line, .ch-dark .ch-outro.quiet-line {
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: .01em; color: #fff;
+}
+.ch-stage .ch-words .ch-outro--q.quiet-line, .ch-dark .ch-outro--q.quiet-line { color: rgba(255, 255, 255, .55); }
+
+/* 2026-12-17 이야기 오른쪽 위 층 단면도(1F·B1…B5 창) 없앰 — 다시 보이려면 이 줄을 지우면 됨 (js/descent.js 의 .dc-map 은 그대로) */
+.dc-map, .dc-map.on { display: none !important; }
+
+/* 2026-12-17 이야기 맨 앞 큰 문장('엔터랑 작업? 저는 이제 안 해요.' 등): Pretendard Bold (예전: 얇은 300 — css/descent.css 1237줄 규칙) */
+.dc .dc-keyq p { font-family: "Pretendard Variable", Pretendard, sans-serif; font-weight: 700; }
+
+/* 2026-12-17 이야기에서 층 표시 전부 없앰 (판다·오리·기린)
+ *   · 장 막대의 층 번호(1F·B1…·▲30F)는 숨기고 제목만 남김
+ *   · 기린의 엘리베이터 장면(층 숫자가 올라가는 화면)도 숨김
+ *   다시 보이려면 이 두 줄을 지우면 됨 (js/descent.js · data 는 그대로) */
+.dc-slab-l > b { display: none !important; }
+.dc-elev { display: none !important; }
+.dc-look-fl > b { display: none !important; }   /* 기린 마지막 '내려다보기' 장면의 층 이름(B1·B2)도 숨김 — 동물 그림은 그대로 */
+
+/* 2026-12-17 '받은 연락 N통' 카운터: 왼쪽 위 (예전: 왼쪽 아래 — 위 .cnt 규칙). 휴대폰은 노치 아래로 */
+.cnt { top: max(14px, env(safe-area-inset-top)); bottom: auto; left: max(14px, env(safe-area-inset-left)); }
+/* 작업실: 위 메뉴바(26px) 바로 아래, 노란 타이머·요청사항은 그만큼 아래로 */
+html:has(.ex-stage) .cnt { top: 34px; }
+.ex-timer { top: calc(3vh + 30px); }
+.ex-brief { top: calc(3vh + 104px); }
+/* 2026-12-17 첫 화면 알림의 'SCROLL ↓' 도 같은 "scroll ↓" (대문자 없앰). 색은 원래처럼 화면 밝기에 따라 */
+.nt-cue { text-transform: none; display: flex; justify-content: center; }
+.nt-cue .cue-pill { color: inherit; }
+
+/* ==========================================================
+ * 2026-12-17 인용(quote · keyq): 전부 quiet-line 글씨 (14px Regular), 줄바꿈 그대로, 가운데
+ *   예전 큰 글씨·Bold·xl·이탤릭은 css/descent.css 에 그대로 (이 규칙이 덮음)
+ * ========================================================== */
+.dc .dc-keyq p, .dc .dc-quote blockquote, .dc .dc-quote-lead, .dc .dc-quote--xl blockquote {
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif !important; letter-spacing: .01em !important;
+  white-space: normal; word-break: keep-all; text-align: center; color: #111; margin: 0;
+}
+.dc .dc-quote { text-align: center; }
+/* 말한 동물: '— 기린 (얼굴)' */
+.dc-said {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0;
+  font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: .01em; color: #8C8C8C;
+}
+.dc-said img { width: 18px; height: 18px; display: block; object-fit: contain; }
+/* 검정(어두운) 바탕 */
+.dc-sec[data-tone="#000000"] :is(.dc-keyq p, .dc-quote blockquote, .dc-quote-lead),
+.dc.is-dark :is(.dc-keyq p, .dc-quote blockquote, .dc-quote-lead) { color: #fff; }
+.dc-sec[data-tone="#000000"] .dc-said, .dc.is-dark .dc-said { color: #BDBDBD; }
+/* 문장과 '— 동물' 사이 12px (예전 .dc-quote gap 28px), keyq 도 세로로 쌓기 */
+.dc .dc-quote, .dc .dc-keyq { flex-direction: column; gap: 0; }
+.dc .dc-quote .dc-quote-lead { margin-bottom: 12px; }
+.dc .dc-keyq p.dc-said, .dc .dc-quote p.dc-said { margin: 12px 0 0 !important; color: #8C8C8C; display: flex; }
+.dc-sec[data-tone="#000000"] p.dc-said, .dc.is-dark p.dc-said { color: #BDBDBD !important; }
+
+/* 2026-12-17 판다 첫 장면 글리치 문장('아, 그냥 시키는 대로 해주세요…'): 큰 글씨 → quiet-line 14px Regular (예전 크기는 css/descent.css .dc-gl-t) */
+.dc .dc-gl-t { font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif !important; letter-spacing: .01em !important; }
+.dc .dc-gl-box { width: auto; }
+
+/* ==========================================================
+ * 2026-12-17 작업실 메시지 창(.ex-dm) = 판다 이야기의 대화창(.dc-th-win) 모양
+ *   위: 연회색 머리 + 가운데 회색 동그라미 + 이름, 말풍선은 아이메시지 꼬리
+ *   (예전 모양: css/experience.css .ex-dm-head 등 — 이 규칙이 덮음)
+ * ========================================================== */
+.ex-dm { border-radius: 22px; }
+.ex-dm-head { position: relative; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 10px; background: #F7F7F8; border-bottom: 1px solid rgba(0, 0, 0, .08); font-size: 12px; }
+.ex-dm-head b { flex: none; font-size: 12px; font-weight: 400; color: #1d1d1f; }
+.ex-dm .ex-dm-ava { width: 44px; height: 44px; background: linear-gradient(#A5A9B3, #868A94); color: #fff; font-size: 18px; font-weight: 600; }
+.ex-dm-x { position: absolute; right: 12px; top: 10px; }
+.ex-dm-m { gap: 2px; }
+.ex-dm .ex-dm-b { position: relative; padding: .5em .85em; border-radius: 1.15em; line-height: 1.38; }
+.ex-dm .ex-dm-m--them .ex-dm-b { background: #E9E9EB; color: #1d1d1f; }
+.ex-dm-m--them .ex-dm-b::before, .ex-dm-m--them .ex-dm-b::after,
+.ex-dm-m--me:not(.ex-dm-m--img) .ex-dm-b::before, .ex-dm-m--me:not(.ex-dm-m--img) .ex-dm-b::after { content: ""; position: absolute; bottom: 0; height: 1.1em; }
+.ex-dm-m--them .ex-dm-b::before { left: -.4em; width: 1.1em; background: #E9E9EB; border-bottom-right-radius: .85em; }
+.ex-dm-m--them .ex-dm-b::after  { left: -.6em; width: .6em; background: #fff; border-bottom-right-radius: .55em; }
+.ex-dm-m--me:not(.ex-dm-m--img) .ex-dm-b::before { right: -.4em; width: 1.1em; background: inherit; border-bottom-left-radius: .85em; }
+.ex-dm-m--me:not(.ex-dm-m--img) .ex-dm-b::after  { right: -.6em; width: .6em; background: #fff; border-bottom-left-radius: .55em; }
+.ex-dm-m--them { padding-left: .4em; }
+.ex-dm-m--me { padding-right: .4em; }
+
+/* 2026-12-17 인터뷰 말풍선 = 아이메시지 받은 말풍선과 같은 회색 #E9E9EB (예전: 바탕색에 검정 7% 섞은 색)
+ *   과거 장면(past)의 베이지·세피아도 없앰 (예전: css/descent.css .dc-sec--past) */
+.dc:not(.is-dark) { --dc-bub: #E9E9EB; --dc-bub-ink: #1d1d1f; }
+.dc-sec--past .dc-bub { background: var(--dc-bub); color: var(--dc-bub-ink); }
+.dc-sec--past img, .dc-sec--past .dc-av { filter: none; }
+.dc-sec--past .dc-page { background: #fff; }
+
+/* ==========================================================
+ * 2026-12-17 전화 = macOS 전화 수신 알림 카드 (js/phone.js html)
+ *   예전 아이폰 화면 CSS(css/phone.css · descent.css .dc-iph*)는 그대로 두고 카드 모양만 여기서
+ * ========================================================== */
+.ph-box--card {
+  --ph-top: 34px;
+  position: absolute; top: var(--ph-top); right: 16px; width: 330px; max-width: calc(100vw - 32px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; color: #000;
+  pointer-events: none;
+}
+.ph-box--card .ph-card {
+  position: relative; width: auto; aspect-ratio: auto; padding: 12px 12px 12px 14px; display: flex; align-items: center; gap: 10px;
+  background: rgba(236, 236, 238, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-radius: 18px; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .08), 0 6px 18px rgba(0, 0, 0, .25);
+  color: #000; pointer-events: auto;
+}
+.ph-c-ava { flex: none; width: 38px; height: 38px; }
+.ph-c-ava svg { width: 100%; height: 100%; display: block; }
+.ph-card .ph-view { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; }
+.ph-card .ph-view[hidden] { display: none; }
+.ph-c-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ph-c-txt b { font-size: 13.5px; font-weight: 600; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-card .ph-name { margin: 0; padding: 0; font: inherit; letter-spacing: 0; text-align: left; }
+.ph-card .ph-timer { margin: 0; font: inherit; color: inherit; font-variant-numeric: tabular-nums; }
+.ph-c-sub { font-size: 12px; font-weight: 400; color: #555; white-space: nowrap; }
+.ph-card .ph-acts { flex: none; display: flex; gap: 8px; width: auto; margin: 0; padding: 0; }
+.ph-card .ph-decline, .ph-card .ph-accept, .ph-card .ph-end {
+  width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  box-shadow: none; transform: none; transition: transform .12s ease, filter .12s ease;
+}
+.ph-card .ph-decline, .ph-card .ph-end { background: #FF3B30; }
+.ph-card .ph-accept { background: #34C759; }
+.ph-card .ph-decline svg, .ph-card .ph-end svg { width: 20px; height: 20px; }
+.ph-card .ph-end svg { transform: none; }
+.ph-card .ph-accept svg { width: 15px; height: 15px; }
+.ph-card .ph-decline.press, .ph-card .ph-accept.press, .ph-card .ph-end.press { transform: scale(.88); filter: brightness(.9); }
+.ph-card button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* 울리는 동안 2초마다 좌우 3px 흔들림 0.4초 (js: 울림 한 번에 .buzz) */
+.ph-box--card .ph.buzz { animation: phCardShake .4s ease-in-out 1; }
+.ph-box--card .ph.shake { animation: phCardShake .4s ease-in-out 1; }
+@keyframes phCardShake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+/* 거절 → '통화를 거절할 수 없습니다.' 카드 아래 */
+.ph-box--card .ph-toast { position: static; transform: none; align-self: flex-end; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; background: rgba(38, 38, 40, .82); }
+.ph-box--card .ph-toast.on { transform: none; }
+/* 통화 중 말: 카드 바로 아래 12px, 흰 사각 말풍선 + 위쪽 꼬리 */
+.ph-box--card .ph-after {
+  position: relative; inset: auto; align-self: stretch; max-width: none; margin: 0; padding: 12px 14px;
+  background: #fff; color: #000; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; text-align: left;
+  opacity: 0; transform: none; translate: none;
+}
+.ph-box--card .ph-after::before { content: ""; position: absolute; left: 28px; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.ph-box--card .ph-after.on { opacity: 1; }
+/* 끊기를 누르면 쌓이는 '전화를 끊을 수 없습니다.' — 카드 아래 오른쪽 */
+.ph-box--card .ph-log { position: static; width: auto; align-items: flex-end; font-size: 12.5px; color: inherit; }
+@media (prefers-reduced-motion: reduce) { .ph-box--card .ph.buzz, .ph-box--card .ph.shake { animation: none; } }
+
+/* 이야기 속 전화 (오리 B2): 위에 macOS 메뉴바 + 시계, 카드는 메뉴바 아래 12px. 뒤 화면은 예전처럼 어두워짐 */
+.dc-call--ph .dc-call-bar {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  background: rgba(255, 255, 255, .14); color: #fff; font: 500 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, sans-serif;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.dc-call--ph .dc-call-bar svg { fill: currentColor; }
+.dc-call--ph .dc-iph-wrap { position: absolute; inset: 0; z-index: 3; width: auto; opacity: 0; transform: translateX(24px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+.dc-call--ph .dc-iph-wrap.show { opacity: 1; transform: none; }
+.dc-call--ph .dc-iph-wrap.show .ph-card { pointer-events: auto; }
+.dc-call--ph .ph-box--card { --ph-top: 38px; color: #fff; }
+.dc-call--ph .ph-box--card .ph-after, .dc-call--ph .ph-box--card .ph-card { color: #000; }
+@media (prefers-reduced-motion: reduce) { .dc-call--ph .dc-iph-wrap { transition: none; transform: none; } }
+
+/* 작업실 전화: 뒤 작업실이 그대로 보이고 카드만 위에 (메뉴바 26px 아래 12px). 예전: 흰 화면 가득 + 가운데 아이폰 */
+.ex-phone-wrap { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; pointer-events: none; }
+.ex-phone-wrap .ph-box--card { --ph-top: 38px; position: absolute; width: 330px; }
+.ex-phone-wrap .ex-back { pointer-events: auto; }
+
+/* 2026-12-17 오리 B2→B3 질문('엔터를 다시 안 하게 된 계기는…' / '아니요, 더 있죠.'): quiet-line 14px, 파랑 없앰 */
+.dc .dc-qq, .dc .dc-qa { font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif !important; letter-spacing: .01em !important; }
+.dc .dc-qa { color: inherit; }
+/* 카드: 예전 아이폰 규칙(css/phone.css .ph · .ph-view · .ph-name) 무르기 */
+.ph-box--card .ph-card { height: auto; max-height: none; container-type: normal; overflow: visible; }
+.ph-box--card .ph-card .ph-view { position: static; inset: auto; flex-direction: row; align-items: center; justify-content: flex-start; padding: 0; z-index: auto; }
+.ph-box--card .ph-card .ph-ring { padding-top: 0; }
+.ph-box--card .ph-card .ph-ring .ph-name, .ph-box--card .ph-card .ph-name { font: inherit; font-size: inherit; font-weight: inherit; letter-spacing: 0; line-height: inherit; text-align: left; }
+.ph-box--card .ph-card .ph-timer { font-size: inherit; color: inherit; margin: 0; }
+.dc-call--ph .dc-call-bar svg { visibility: hidden; }   /* 왼쪽 위는 '받은 연락' 카운터 자리 — 사과 아이콘은 숨김 */
+
+/* 2026-12-17 인용(오리의 한마디 등)·말한 동물 줄: 인터뷰 말풍선과 같은 글씨체·크기 (--dc-sys, --dc-fs ≈ 16~19px, Regular)
+ *   (바로 전: quiet-line 14px Pretendard) */
+.dc .dc-keyq p, .dc .dc-quote blockquote, .dc .dc-quote-lead, .dc .dc-quote--xl blockquote,
+.dc .dc-keyq p.dc-said, .dc .dc-quote p.dc-said {
+  font-family: var(--dc-sys) !important; font-size: var(--dc-fs) !important; font-weight: 400 !important; line-height: 1.62 !important; letter-spacing: 0 !important;
+}
+.dc .dc-said img { width: 1.15em; height: 1.15em; }
+
+/* ==========================================================
+ * 2026-12-17 오리 B3 '작동 오류': 크롬 같은 툴바 + 새로고침 → 오류 페이지 (js/descent.js case 'break')
+ *   기울고 어긋나는 연출 없음 (예전 .dc-bk transform 은 css/descent.css 에 그대로, break_old 용)
+ * ========================================================== */
+.dc-break--v2 .dc-site { position: relative; z-index: 1; }
+.dc-break--v2 .dc-logo { position: relative; z-index: 2; }
+.dc-br-tool { position: relative; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; background: #fff; border-top: 1px solid #DADADA; border-bottom: 1px solid #DADADA; }
+.dc-br-ic { flex: none; width: 16px; height: 16px; display: block; color: #111; }
+.dc-br-ic svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dc-br-fwd { color: #BDBDBD; }
+.dc-br-addr { flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: #F0F0F0; color: #555; font: 400 12px/1 var(--dc-sys); letter-spacing: 0; }
+.dc-br-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 1.4px solid #8C8C8C; }
+.dc-br-load { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: #111; opacity: 0; }
+.dc-br-body { position: relative; }
+.dc-site { transition: opacity .25s ease; }
+.dc-br-errpage { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fff; text-align: center; }
+.dc-br-et { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 400 14px/1.4 "Pretendard Variable", Pretendard, sans-serif; color: #111; }
+.dc-br-edot { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: #F2EE1E; border: 1px solid #111; }
+.dc-br-es { margin: 0; font: 400 12px/1.4 "Pretendard Variable", Pretendard, sans-serif; color: #8C8C8C; }
+.dc-br-retry { margin-top: 10px; padding: 6px 12px; border: 1px solid #DADADA; border-radius: 0; background: #fff; color: #111; font: 400 12px/1.2 "Pretendard Variable", Pretendard, sans-serif; cursor: pointer; }
+.dc-br-retry:hover { border-color: #111; }
+.dc-br-retry:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.dc-break--v2 .dc-btn { background: #3A3A3A; color: #fff; }   /* PRE-SAVE (예전 #1100FF) */
+/* ② 새로고침 중 */
+.dc-break--v2.is-loading .dc-br-reload { animation: dcBrSpin .6s linear 1; }
+.dc-break--v2.is-loading .dc-br-load { opacity: 1; animation: dcBrLoad .9s ease-out forwards; }
+.dc-break--v2.is-loading .dc-site { opacity: .25; }
+@keyframes dcBrSpin { to { transform: rotate(360deg); } }
+@keyframes dcBrLoad { from { width: 0; } to { width: 100%; } }
+/* ③ 오류 페이지 */
+.dc-break--v2.is-error .dc-site { opacity: 0; }
+.dc-break--v2.is-error .dc-br-errpage { display: flex; }
+.dc-break--v2.is-error .dc-br-dot { background: #F2EE1E; border: 1px solid #111; }
+@media (prefers-reduced-motion: reduce) { .dc-break--v2.is-loading .dc-br-reload, .dc-break--v2.is-loading .dc-br-load { animation: none; } }
+/* 작업실 전화 말풍선: 카드 바로 아래 (예전 css/experience.css .ex-phone-wrap .ph-after 의 가운데 위치 무르기) */
+.ex-phone-wrap .ph-box--card .ph-after, .ex-phone-wrap .ph-box--card .ph-after.on { position: relative; left: auto; top: auto; right: auto; bottom: auto; width: auto; max-width: none; transform: none; translate: none; }

@@ -1,0 +1,151 @@
+/* ------------------------------------------------------------
+ * 아이폰 전화 수신 화면 (js/phone.js) — 디자인 원본 ../iphone-call.html
+ *   원본은 폭 360px 기준 px 값 → 여기서는 폰 폭에 맞춰 같이 커지고 작아지도록 cqw 로 바꿈
+ *   (1px = 100/360 cqw ≈ .2778cqw)
+ *   폰 높이: 화면 높이의 --ph-vh(기본 80%)를 넘지 않음, 모바일은 폭의 88%
+ * ---------------------------------------------------------- */
+.ph-box {
+  --ph-vh: 80svh;               /* 폰 높이 최대 (쓰는 곳에서 바꿀 수 있음) */
+  --ph-w: min(360px, 88vw, calc(var(--ph-vh) * 390 / 844));   /* 폰 폭 */
+  --ph-green: #34c759; --ph-red: #ff3b30; --ph-key: #1100ff;
+  position: relative; display: grid; justify-items: center; gap: 16px;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; letter-spacing: 0;
+}
+.ph {
+  container-type: inline-size;
+  position: relative; box-sizing: border-box;
+  width: var(--ph-w); aspect-ratio: 390 / 844;
+  border-radius: 15.56% / 7.19%; background: #000; padding: calc(var(--ph-w) * .0306);   /* 원본 56px · 11px (폭 360 기준) */
+  box-shadow: 0 0 0 2px #2a2a2c, 0 30px 60px -20px rgba(0, 0, 0, .35);
+}
+.ph.buzz { animation: phBuzz .09s linear infinite; }
+@keyframes phBuzz { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1.6px, .6px) rotate(-.35deg); } 50% { transform: translate(1.4px, -.6px) rotate(.3deg); } 75% { transform: translate(-1px, -.4px) rotate(-.2deg); } 100% { transform: translate(0, 0) rotate(0); } }
+.ph.shake { animation: phShake .38s cubic-bezier(.36, .07, .19, .97) 1; }
+@keyframes phShake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.ph-screen {
+  position: relative; height: 100%; border-radius: 12.78cqw; overflow: hidden; color: #fff;
+  background: linear-gradient(180deg, #535a4c 0%, #464f43 45%, #3f493d 100%);
+}
+.ph-status { position: absolute; top: 0; left: 0; right: 0; height: 15cqw; display: flex; align-items: center; justify-content: space-between; padding: 1.67cqw 8.33cqw 0 9.44cqw; font-size: 4.17cqw; font-weight: 600; z-index: 3; }
+.ph-island { position: absolute; left: 50%; top: 3.06cqw; transform: translateX(-50%); width: 34%; height: 8.89cqw; border-radius: 5.56cqw; background: #000; }
+.ph-sicons { display: flex; gap: 1.67cqw; align-items: center; }
+.ph-sicons svg { height: 3.4cqw; width: auto; display: block; }
+.ph-view { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26.67cqw 7.22cqw 12.22cqw; z-index: 2; transition: opacity .35s ease; }
+.ph-view[hidden] { display: none; }
+.ph-name { font-size: 10cqw; font-weight: 400; margin: 0; letter-spacing: -.01em; text-align: center; line-height: 1.25; word-break: keep-all; }
+.ph-sub { font-size: 5.28cqw; color: rgba(255, 255, 255, .55); margin: 1.1cqw 0 0; }
+.ph-spacer { flex: 1; }
+.ph-quick { display: flex; justify-content: space-between; width: 100%; padding: 0 1.1cqw; margin-bottom: 10cqw; }
+.ph-qb { display: grid; justify-items: center; gap: 2.22cqw; font-size: 3.61cqw; color: #fff; }
+.ph-qb i { width: 7.78cqw; height: 7.78cqw; display: grid; place-items: center; }
+.ph-qb svg, .ph-gb svg, .ph-knob svg { width: 7.2cqw; height: 7.2cqw; }
+.ph-slider { position: relative; width: 100%; height: 20cqw; border-radius: 11.1cqw; background: rgba(255, 255, 255, .22); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ph-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 20cqw; border-radius: 11.1cqw; background: rgba(255, 255, 255, .10); transition: width .35s cubic-bezier(.2, .9, .3, 1.2); }
+.ph-label {
+  position: absolute; inset: 0; display: grid; place-items: center; padding-left: 15.56cqw; font-size: 5cqw; pointer-events: none;
+  background: linear-gradient(90deg, #1c1c1c 0%, #1c1c1c 38%, rgba(255, 255, 255, .85) 48%, #1c1c1c 58%, #1c1c1c 100%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: phShine 2.4s linear infinite;
+}
+@keyframes phShine { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+.ph-knob { position: absolute; left: 1.39cqw; top: 1.39cqw; width: 17.22cqw; height: 17.22cqw; padding: 0; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; transition: transform .35s cubic-bezier(.2, .9, .3, 1.2); }
+.ph-knob:focus-visible { outline: 3px solid var(--ph-key); outline-offset: 2px; }
+.ph-slider.drag .ph-knob { transition: none; cursor: grabbing; }
+.ph-slider.drag .ph-fill { transition: none; }
+.ph-home { position: absolute; left: 50%; bottom: 2.5cqw; transform: translateX(-50%); width: 36%; height: 1.39cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .85); z-index: 3; }
+/* 통화 중 */
+.ph-timer { font-size: 4.72cqw; color: rgba(255, 255, 255, .7); margin: 1.67cqw 0 0; font-variant-numeric: tabular-nums; }
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5cqw 6.11cqw; width: 100%; margin-bottom: 8.33cqw; }
+.ph-gb { display: grid; justify-items: center; gap: 1.94cqw; font-size: 3.33cqw; }
+.ph-gb i { width: 18.89cqw; height: 18.89cqw; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .17); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ph-end { width: 18.89cqw; height: 18.89cqw; padding: 0; border-radius: 50%; border: 0; background: var(--ph-red); display: grid; place-items: center; cursor: pointer; transition: transform .12s ease, filter .12s ease; }
+.ph-end svg { width: 8.33cqw; height: 8.33cqw; }
+.ph-end:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ph-end.press, .ph-end:active { transform: scale(.86); filter: brightness(.8); }
+
+/* 받은 뒤 폰 아래 큰따옴표 (사이트 규칙: 큰 글씨는 얇은 이탤릭) */
+.ph-after { max-width: min(560px, 90vw); margin: 0; text-align: center; font-size: clamp(20px, 3.4vw, 34px); font-style: italic; font-weight: 300; line-height: 1.35; letter-spacing: -.02em; word-break: keep-all; opacity: 0; transform: translateY(8px); transition: opacity .9s ease, transform .9s ease; }
+.ph-after.on { opacity: 1; transform: none; }
+
+/* 끊기 버튼 문구: 폰 바깥 왼쪽에 한 줄씩 (최신이 아래, 위로 갈수록 흐려짐) */
+.ph-log { position: absolute; right: calc(50% + var(--ph-w) / 2 + 28px); bottom: 22%; width: 260px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; font-size: 15px; color: currentColor; }
+.ph-log p { margin: 0; white-space: nowrap; animation: phLog .3s ease both; }
+.ph-log p:nth-last-child(2) { opacity: .75; } .ph-log p:nth-last-child(3) { opacity: .55; } .ph-log p:nth-last-child(4) { opacity: .4; }
+.ph-log p:nth-last-child(5) { opacity: .28; } .ph-log p:nth-last-child(n+6) { opacity: .16; }
+@keyframes phLog { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 700px) {
+  .ph-log { right: 0; left: 0; bottom: auto; top: auto; width: auto; align-items: center; position: static; order: -1; min-height: 0; gap: 2px; font-size: 13px; }
+  .ph-log p:nth-last-child(n+4) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph.buzz, .ph.shake, .ph-label, .ph-log p { animation: none !important; }
+  .ph-knob, .ph-fill, .ph-after, .ph-view, .ph-end { transition: none !important; }
+}
+
+/* ============================================================
+ * 2026-12-17 아이폰 15/16 수신 화면 (외주 체험 새벽 전화 · 오리 B2 등 인물 이야기 전화 · #/call 모두 같음)
+ *   은색 티타늄 테두리 → 얇은 검은 베젤 → 화면. 왼쪽 액션 버튼 1 + 볼륨 2, 오른쪽 전원 1
+ *   상태바: 다이내믹 아일랜드 왼쪽 칸 가운데 시간, 오른쪽 칸 가운데 신호·와이파이·배터리(28)
+ *   (예전: 검은 테두리 + 녹색 배경 + '밀어서 통화하기' 슬라이더 — 위 규칙들은 보관용으로 그대로 둠)
+ *   폰 안쪽 크기는 cqw (1cqw = 폰 폭의 1%)
+ * ============================================================ */
+.ph {
+  border-radius: 16% / 7.4%;
+  padding: calc(var(--ph-w) * .011);
+  background: linear-gradient(135deg, #f1f1f3 0%, #a7a8ad 16%, #eeeef0 34%, #8b8c92 52%, #d9d9dd 72%, #9a9ba0 88%, #e4e4e7 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 0 0 2px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .14), 0 30px 60px -20px rgba(0, 0, 0, .35);
+}
+.ph-bezel { position: relative; height: 100%; box-sizing: border-box; padding: 2.5cqw; border-radius: 14.8cqw; background: #000; }
+.ph-screen { border-radius: 12.4cqw; background: linear-gradient(180deg, #232323 0%, #3a3633 40%, #6a645f 100%); }
+/* 옆 버튼 (티타늄) */
+.ph-side { position: absolute; display: block; width: 1.15cqw; background: linear-gradient(90deg, #8d8e93, #e6e6e9 45%, #a3a4a9); }
+.ph-side--action, .ph-side--volup, .ph-side--voldn { left: -1cqw; border-radius: .6cqw 0 0 .6cqw; }
+.ph-side--action { top: 17.5%; height: 3.6%; }
+.ph-side--volup { top: 24%; height: 7%; }
+.ph-side--voldn { top: 32.6%; height: 7%; }
+.ph-side--power { right: -1cqw; top: 27%; height: 11%; border-radius: 0 .6cqw .6cqw 0; }
+
+/* 상태바: [시간] [아일랜드] [신호·와이파이·배터리] — 양옆 칸의 가운데 */
+.ph-status { display: grid; grid-template-columns: 1fr 34% 1fr; align-items: center; justify-content: stretch; height: 15cqw; padding: 0; font-size: 4.4cqw; font-weight: 600; letter-spacing: -.01em; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", sans-serif; }
+.ph-st-l { justify-self: center; font-variant-numeric: tabular-nums; }
+.ph-st-r { justify-self: center; display: flex; align-items: center; gap: 1.3cqw; }
+.ph-island { position: relative; left: auto; top: auto; transform: none; justify-self: center; width: 100%; height: 9cqw; border-radius: 5cqw; background: #000; }
+.ph-cam { position: absolute; right: 2.7cqw; top: 50%; width: 2.9cqw; height: 2.9cqw; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #3a4766 0, #141a2a 45%, #05070c 75%); box-shadow: 0 0 0 .3cqw #0b0d12; }
+.ph-sig { height: 3.1cqw; width: auto; display: block; }
+.ph-wifi { height: 3.1cqw; width: auto; display: block; }
+.ph-bat { display: flex; align-items: center; gap: .3cqw; }
+.ph-bat-body { position: relative; display: block; width: 6.9cqw; height: 3.4cqw; border-radius: 1.1cqw; overflow: hidden; background: rgba(255, 255, 255, .38); }
+.ph-bat-body i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+.ph-bat-body b { position: relative; display: grid; place-items: center; height: 100%; color: #000; font-size: 2.6cqw; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ph-bat-cap { display: block; width: .55cqw; height: 1.2cqw; border-radius: 0 .4cqw .4cqw 0; background: rgba(255, 255, 255, .4); }
+
+/* 발신자: 위쪽 가운데 크게 (부제 없음) */
+.ph-ring { padding-top: 27cqw; }
+.ph-ring .ph-name { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard Variable", Pretendard, sans-serif; font-size: 9.4cqw; font-weight: 600; letter-spacing: -.015em; }
+
+/* 아래 [거절] [응답] */
+.ph-acts { display: flex; justify-content: space-between; width: 100%; padding: 0 3.5cqw; margin-bottom: 11cqw; box-sizing: border-box; }
+.ph-act { display: grid; justify-items: center; gap: 2.4cqw; font-size: 3.9cqw; font-weight: 400; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", sans-serif; }
+.ph-decline, .ph-accept {
+  width: 19.6cqw; height: 19.6cqw; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  box-shadow: inset 0 0 0 .55cqw rgba(255, 255, 255, .26), 0 .6cqw 2.4cqw rgba(0, 0, 0, .22);
+  transition: transform .12s ease, filter .12s ease;
+}
+.ph-decline { background: #bb3530; }
+.ph-accept { background: #45944b; transform: scale(calc(1 + var(--near, 0) * .08)); }
+.ph-decline svg { width: 10.4cqw; height: 10.4cqw; }
+.ph-accept svg { width: 8.6cqw; height: 8.6cqw; }
+.ph-decline.press, .ph-decline:active, .ph-accept.press, .ph-accept:active { transform: scale(.9); filter: brightness(.85); }
+.ph-decline:focus-visible, .ph-accept:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* 거절: 화면 가운데 iOS 시스템 알림처럼 잠깐 */
+.ph-toast {
+  position: absolute; left: 50%; top: 47%; z-index: 4; margin: 0; padding: 3.6cqw 5.2cqw; border-radius: 4.4cqw;
+  background: rgba(38, 38, 40, .62); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .25);
+  color: #fff; font-size: 4.1cqw; font-weight: 600; white-space: nowrap; letter-spacing: -.01em;
+  transform: translate(-50%, -50%) scale(.92); opacity: 0; transition: opacity .22s ease, transform .22s ease; pointer-events: none;
+}
+.ph-toast[hidden] { display: none; }
+.ph-toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) { .ph-toast, .ph-decline, .ph-accept { transition: none !important; } }

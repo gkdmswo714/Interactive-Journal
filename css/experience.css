@@ -1,0 +1,614 @@
+/* ------------------------------------------------------------
+ * 외주 체험 (js/experience.js)
+ *   흰 배경 · 검정 · 회색 · #1100ff(갑의 연락에만) · Pretendard · macOS 문법
+ * ---------------------------------------------------------- */
+.ex {
+  --ex-key: #1100ff;      /* 갑의 연락 (알림 아이콘·마감 배지·큰따옴표) */
+  --ex-bar: 26px;         /* 메뉴바 높이 */
+  position: relative; height: 100vh; height: 100svh;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.01em;
+  color: #000;
+}
+.ex-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
+
+/* 메뉴바 */
+.ex-menubar {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 10; height: var(--ex-bar);
+  display: flex; align-items: center; gap: 18px; padding: 0 14px;
+  background: rgba(246, 246, 246, .92); border-bottom: 1px solid rgba(0, 0, 0, .08);
+  font-size: 13px; color: #1d1d1f; backdrop-filter: blur(12px);
+}
+.ex-apple { width: 12px; height: 14px; border-radius: 50% 50% 45% 45%; background: #1d1d1f; }
+.ex-clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* 디자인 툴 창 */
+.ex-win {
+  position: absolute; left: 50%; top: calc(var(--ex-bar) + 4vh); transform: translateX(-50%);
+  width: min(980px, 94vw); height: calc(100% - var(--ex-bar) - 9vh);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 12px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 24px 60px rgba(0, 0, 0, .14);
+}
+.ex-win-bar {
+  flex: none; position: relative; height: 34px; display: flex; align-items: center; justify-content: center;
+  background: #f6f6f6; border-bottom: 1px solid rgba(0, 0, 0, .08); font-size: 13px; font-weight: 600; color: #3a3a3c;
+}
+.ex-lights { position: absolute; left: 14px; display: flex; gap: 8px; }
+.ex-lights i { width: 12px; height: 12px; border-radius: 50%; background: #d1d1d6; }
+.ex-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ex-canvas { flex: 1; min-height: 0; display: grid; place-items: center; padding: 18px; background: #ececec; }
+.ex-poster {
+  position: relative; height: 100%; aspect-ratio: 3 / 4; max-width: 100%; overflow: hidden;
+  background: var(--bg, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); container-type: size;
+  transition: background-color .25s ease;
+}
+.ex-circle { position: absolute; left: 50%; top: 64%; width: 52cqw; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: #000; }
+.ex-poster.is-dark .ex-circle { background: #fff; }
+.ex-ptitle {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  font-size: calc(9cqh * var(--s, 1)); font-weight: 900; letter-spacing: -0.04em; line-height: 1; white-space: nowrap;
+  color: #000; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  outline: 1px dashed transparent; outline-offset: 6px;
+}
+.ex-poster.is-dark .ex-ptitle { color: #fff; }
+.ex-ptitle:hover, .ex-ptitle:focus-visible, .ex-ptitle.is-drag { outline-color: rgba(0, 0, 0, .5); }
+.ex-poster.is-dark .ex-ptitle:hover, .ex-poster.is-dark .ex-ptitle:focus-visible, .ex-poster.is-dark .ex-ptitle.is-drag { outline-color: rgba(255, 255, 255, .7); }
+.ex-ptitle.is-drag { cursor: grabbing; }
+.ex-star { position: absolute; width: 24cqh; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; animation: exStar .5s cubic-bezier(.3, 1.8, .5, 1) both; }
+.ex-star svg { width: 100%; height: 100%; display: block; }
+@keyframes exStar { from { transform: translate(-50%, -50%) scale(0) rotate(-60deg); } }
+
+/* 도구 줄 */
+.ex-tools { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; padding: 10px 16px; border-top: 1px solid rgba(0, 0, 0, .08); font-size: 13px; color: #3a3a3c; }
+.ex-tool { display: inline-flex; align-items: center; gap: 7px; }
+.ex-tool em { font-style: normal; color: #6e6e73; }
+.ex-chip { width: 22px; height: 22px; border-radius: 50%; padding: 0; border: 1px solid rgba(0, 0, 0, .2); background: var(--c); cursor: pointer; }
+.ex-chip.on { outline: 2px solid #000; outline-offset: 2px; }
+.ex-size { width: 110px; accent-color: #000; }
+.ex-tool-gap { flex: 1; }
+.ex-send, .ex-start, .ex-say-go {
+  padding: 10px 22px; border: 0; border-radius: 8px; background: #000; color: #fff;
+  font: 700 14px/1 inherit; font-family: inherit; cursor: pointer;
+}
+.ex-send:disabled { opacity: .3; cursor: not-allowed; }
+.ex-explain { padding: 9px 14px; border: 1px solid #000; border-radius: 8px; background: #fff; font: 600 13px/1 inherit; font-family: inherit; cursor: pointer; animation: exIn .4s ease both; }
+.ex-say { flex: none; display: flex; gap: 8px; padding: 0 16px 12px; }
+.ex-say[hidden] { display: none; }
+.ex-say-in { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid rgba(0, 0, 0, .2); border-radius: 8px; font: 14px/1.3 inherit; font-family: inherit; }
+.ex-send:focus-visible, .ex-start:focus-visible, .ex-explain:focus-visible, .ex-chip:focus-visible, .ex-yes:focus-visible, .ex-clear:focus-visible, .ex-note-x:focus-visible, .ex-skip:focus-visible {
+  outline: 3px solid color-mix(in srgb, #0A7AFF 50%, transparent); outline-offset: 2px;
+}
+
+/* 미션 카드 */
+.ex-mission {
+  position: absolute; inset: 34px 0 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: 24px; background: rgba(255, 255, 255, .84); backdrop-filter: blur(6px); text-align: center;
+}
+.ex-mission[hidden] { display: none; }
+.ex-mission p { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 700; line-height: 1.45; word-break: keep-all; }
+
+.ex-start { padding: 12px 34px; font-size: 15px; }
+
+/* 연락 때문에 작업이 막혔을 때 */
+.ex-block { position: absolute; inset: 0; z-index: 3; display: none; background: rgba(0, 0, 0, .04); }
+.ex-win.is-blocked .ex-block { display: block; }
+
+/* 마감 배지 */
+.ex-deadline {
+  position: absolute; left: 50%; top: calc(var(--ex-bar) + 10px); z-index: 12; transform: translate(-50%, -8px);
+  display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px;
+  background: #000; color: #fff; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity .4s ease, transform .4s ease, background-color .3s ease;
+}
+.ex-deadline b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ex-deadline.on { opacity: 1; transform: translate(-50%, 0); }
+.ex-deadline.hot { background: var(--ex-key); animation: exPulse 1s ease-in-out infinite; }
+@keyframes exPulse { 50% { transform: translate(-50%, 0) scale(1.06); } }
+
+/* 알림 (오른쪽 위) */
+.ex-notes { position: absolute; top: calc(var(--ex-bar) + 10px); right: 14px; z-index: 20; width: min(350px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
+.ex-note {
+  position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 11px 34px 11px 12px; border-radius: 14px;
+  background: rgba(246, 246, 246, .97); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .16);
+  font-size: 13px; line-height: 1.35; transform: translateX(115%); transition: transform .45s cubic-bezier(.2, 1.1, .3, 1);
+}
+.ex-note.on { transform: none; }
+.ex-note-ic { flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--ex-key); }
+.ex-note-ic svg { width: 20px; height: 20px; }
+.ex-note-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ex-note-row { display: flex; justify-content: space-between; gap: 8px; }
+.ex-note-row time { color: #8e8e93; font-size: 11px; }
+.ex-note-m { word-break: keep-all; }
+.ex-note-x { position: absolute; right: 8px; top: 8px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .08); color: #3a3a3c; font-size: 14px; line-height: 20px; cursor: pointer; }
+
+/* 부재중 10통: 작업 화면을 덮으며 겹겹이 */
+.ex-missed { position: absolute; inset: var(--ex-bar) 0 0; z-index: 25; background: rgba(0, 0, 0, .1); }
+.ex-missed[hidden] { display: none; }
+.ex-missed-list { position: absolute; left: 50%; top: calc(6vh + 44px); width: min(380px, 92vw); transform: translateX(-50%); }
+.ex-note--call { position: absolute; left: 0; right: 0; top: calc(var(--i) * min(34px, 5vh)); animation: exDrop .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes exDrop { from { transform: translateY(-18px) scale(.96); opacity: 0; } }
+.ex-clear { position: absolute; left: 50%; top: 6vh; transform: translateX(-50%); padding: 7px 16px; border: 0; border-radius: 999px; background: #000; color: #fff; font: 600 13px/1 inherit; font-family: inherit; cursor: pointer; }
+
+/* [네][넵] 확인창 */
+.ex-alert-wrap { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(0, 0, 0, .1); }
+.ex-alert-wrap[hidden] { display: none; }
+.ex-alert { width: 270px; padding: 20px 16px 14px; border-radius: 12px; background: rgba(246, 246, 246, .98); box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 20px 50px rgba(0, 0, 0, .25); text-align: center; animation: exAlert .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes exAlert { from { transform: scale(.9); opacity: 0; } }
+.ex-alert-ic { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 11px; background: var(--ex-key); }
+.ex-alert-ic svg { width: 28px; height: 28px; }
+.ex-alert-t { margin: 10px 0 2px; font-size: 14px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.ex-alert-s { margin: 0; font-size: 12px; color: #6e6e73; }
+.ex-alert-b { display: flex; gap: 8px; margin-top: 16px; }
+.ex-yes { flex: 1; height: 30px; border: 0; border-radius: 7px; background: #e5e5ea; font: 500 13px/1 inherit; font-family: inherit; cursor: pointer; }
+.ex-yes--b { background: #0A7AFF; color: #fff; }
+
+/* 새벽 전화: 화면 전체 */
+.ex-phone-wrap { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: #fff; }
+.ex-phone-wrap[hidden] { display: none; }
+.ex-phone { height: min(700px, calc(100svh - 40px)); }
+
+/* 받은 뒤 큰따옴표 */
+.ex-quote { position: absolute; inset: 0; z-index: 41; display: grid; place-items: center; padding: 0 8vw; background: #fff; }
+.ex-quote[hidden] { display: none; }
+.ex-quote blockquote { margin: 0; font-size: clamp(28px, 4.6vw, 68px); font-style: italic; font-weight: 300; line-height: 1.3; letter-spacing: -0.02em; text-align: center; color: var(--ex-key); word-break: keep-all; animation: exIn .5s ease both; }
+
+/* glitch: 의견을 말하면 */
+.ex-glitch { position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; padding: 0 8vw; background: #000; }
+.ex-glitch[hidden] { display: none; }
+.ex-gl-t { position: relative; margin: 0; max-width: 16em; color: #fff; font-size: clamp(24px, 4.2vw, 60px); font-style: italic; font-weight: 300; line-height: 1.35; text-align: center; word-break: keep-all; }
+.ex-glitch.run .ex-gl-t::before, .ex-glitch.run .ex-gl-t::after { content: attr(data-t); position: absolute; inset: 0; }
+.ex-glitch.run .ex-gl-t::before { color: var(--ex-key); animation: exGl1 .5s steps(2) infinite; }
+.ex-glitch.run .ex-gl-t::after { color: #fff; animation: exGl2 .42s steps(2) infinite; }
+.ex-glitch.run .ex-gl-t { animation: exShake .18s steps(2) infinite; }
+@keyframes exGl1 { 0% { clip-path: inset(10% 0 60% 0); transform: translate(-8px, 0); } 50% { clip-path: inset(55% 0 20% 0); transform: translate(6px, 0); } 100% { clip-path: inset(30% 0 45% 0); transform: translate(-4px, 0); } }
+@keyframes exGl2 { 0% { clip-path: inset(70% 0 5% 0); transform: translate(7px, 0); } 50% { clip-path: inset(5% 0 75% 0); transform: translate(-6px, 0); } 100% { clip-path: inset(40% 0 35% 0); transform: translate(3px, 0); } }
+@keyframes exShake { 50% { transform: translate(2px, -1px); } }
+
+/* 최종 제출 뒤 메시지 대화 */
+.ex-msg { position: absolute; inset: var(--ex-bar) 0 0; z-index: 35; display: grid; place-items: center; background: rgba(0, 0, 0, .12); cursor: pointer; }
+.ex-msg[hidden] { display: none; }
+.ex-msg:focus-visible { outline: none; }
+.ex-msg:focus-visible .ex-msg-win { outline: 3px solid color-mix(in srgb, #0A7AFF 45%, transparent); outline-offset: 4px; }
+.ex-msg-win { width: min(420px, 92vw); height: min(70vh, 600px); display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 24px 60px rgba(0, 0, 0, .2); font-size: 15px; transition: filter 1s ease, opacity 1s ease; animation: exAlert .35s ease both; }
+.ex-msg-head { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 10px; border-bottom: 1px solid rgba(0, 0, 0, .08); background: #f7f7f8; font-size: 12px; }
+.ex-msg-head .ch-tap { font-size: 11px; }
+.ex-msg-ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#a5a9b3, #868a94); color: #fff; font-size: 18px; font-weight: 600; }
+.ex-msg-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 14px 18px 18px; overflow: hidden; }
+.ex-msg-sys { align-self: center; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: rgba(0, 0, 0, .55); font-size: .8em; }
+.ex-msg.dead { cursor: default; }
+.ex-msg.dead .ex-msg-win { filter: grayscale(1) brightness(.82) contrast(.8); }   /* 차단: 창 전체가 회색으로 죽음 */
+.ex-msg.dead .ch-tap { opacity: 0; animation: none; }
+
+/* 결말: 검은 화면 + 실제로 들은 말 + 동물 얼굴 */
+.ex-end {
+  position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh;
+  padding: 8vh 6vw; background: #000; color: #fff; opacity: 0; pointer-events: none; transition: opacity 1.8s ease;
+}
+.ex-stage.is-end .ex-end { opacity: 1; pointer-events: auto; }
+.ex-end-t { margin: 0; font-size: clamp(20px, 2.6vw, 36px); font-style: italic; font-weight: 300; line-height: 1.5; text-align: center; word-break: keep-all; opacity: 0; transition: opacity 1.2s ease 1.6s; }
+.ex-stage.is-end .ex-end-t { opacity: 1; }
+.ex-end-list { margin: 0; padding: 0; list-style: none; width: min(760px, 100%); display: flex; flex-direction: column; gap: 1.4vh; }
+.ex-end-list li { display: none; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 1.2vh; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.ex-end-list li.on { display: flex; animation: exIn .5s ease both; }
+.ex-end-list p { margin: 0; font-size: clamp(14px, 1.5vw, 20px); font-style: italic; font-weight: 300; line-height: 1.4; word-break: keep-all; }
+.ex-end-list img, .ex-end-who { flex: none; width: clamp(30px, 3.4vw, 44px); height: clamp(30px, 3.4vw, 44px); border-radius: 50%; background: #fff; object-fit: contain; }
+.ex-end-who { display: grid; place-items: center; color: #000; font-size: 11px; }
+.ex-end-list li.on img, .ex-end-list li.on .ex-end-who { animation: exFace .45s cubic-bezier(.3, 1.7, .5, 1) .35s both; }
+@keyframes exFace { from { transform: scale(0); } }
+.ex-end-cue { position: absolute; left: 0; right: 0; bottom: 6vh; display: flex; justify-content: center; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.ex-stage.is-cue:not(.cue-off) .ex-end-cue { opacity: 1; }
+@keyframes exIn { from { opacity: 0; transform: translateY(8px); } }
+
+/* 건너뛰기 */
+.ex-skip { position: absolute; right: 20px; bottom: 22px; z-index: 60; padding: 5px 12px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); font: 12px/1.4 inherit; font-family: inherit; color: rgba(0, 0, 0, .5); cursor: pointer; }
+.ex-skip[hidden] { display: none; }
+
+/* 체험 뒤 검은 화면 두 문장: 대화 창 없이 */
+.ch-scene.is-outro-only .ch-app, .ch-scene.is-outro-only .ch-skip { display: none; }
+.ch-scene.is-outro-only .ch-stage { background: #000; }
+
+/* 휴대폰 */
+@media (max-width: 600px) {
+  .ex-menubar span:not(.ex-apple):not(.ex-clock) { display: none; }
+  .ex-win { left: 0; top: var(--ex-bar); transform: none; width: 100%; height: calc(100% - var(--ex-bar)); border-radius: 0; }
+  .ex-canvas { padding: 12px; }
+  .ex-tools { gap: 8px 12px; padding: 8px 10px; font-size: 12px; }
+  .ex-win-body { padding-bottom: 54px; }   /* 아래 줄(받은 연락·건너뛰기)과 안 겹치게 */
+  .ex-tool--drag { display: none; }
+  .ex-chip { width: 20px; height: 20px; }
+  .ex-size { width: 72px; }
+  .ex-tool-gap { display: none; }
+  .ex-send { flex: 1 1 100%; }
+  .ex-explain { flex: 1 1 100%; }
+  .ex-notes { right: 8px; width: calc(100% - 16px); }
+  .ex-deadline { top: calc(var(--ex-bar) + 42px); }
+  .ex-end-list li { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-note, .ex-deadline, .ex-end, .ex-end-t, .ex-msg-win, .ex-poster { transition: none !important; }
+  .ex-note--call, .ex-alert, .ex-star, .ex-explain, .ex-quote blockquote, .ex-end-list li.on, .ex-end-list li.on img, .ex-msg-win, .ex-deadline.hot { animation: none !important; }
+  .ex-glitch .ex-gl-t::before, .ex-glitch .ex-gl-t::after { content: none; }
+}
+
+/* ---------- 2026-12-11 보정 ---------- */
+/* 포스터 그림(제목·동그라미·별): 누르면 선택(점선 상자) → 끌어서 옮기기, 오른쪽 아래 점을 끌면 크기 */
+.ex-obj { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: 1px dashed transparent; outline-offset: 5px; }
+.ex-obj.is-drag { cursor: grabbing; }
+.ex-obj:hover { outline-color: rgba(0, 0, 0, .35); }
+.ex-obj.sel { outline: 1.5px solid #0A7AFF; }
+.ex-poster.is-dark .ex-obj:hover:not(.sel) { outline-color: rgba(255, 255, 255, .5); }
+.ex-obj:focus-visible { outline: 1.5px solid #0A7AFF; }
+.ex-circle { width: calc(52cqw * var(--s, 1)); top: var(--y); }
+.ex-ptitle { font-size: calc(9cqh * var(--s, 1)); }
+.ex-star { width: calc(24cqh * var(--s, 1)); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: auto; }
+.ex-handle { position: absolute; right: -10px; bottom: -10px; width: 14px; height: 14px; border-radius: 3px; background: #fff; border: 1.5px solid #0A7AFF; cursor: nwse-resize; display: none; }
+.ex-obj.sel .ex-handle { display: block; }
+.ex-star .ex-handle { transform: rotate(12deg); }
+
+/* 새벽 전화: 인물 이야기와 같은 실사 아이폰, 뒤의 작업 화면이 어둡게 비침 */
+.ex-phone-wrap { background: rgba(10, 10, 12, .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); --dc-sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", sans-serif; }
+.ex-phone.dc-iph { height: min(70svh, 680px); }
+.ex-slide { cursor: default; touch-action: none; }
+.ex-slide .dc-iph-knob { cursor: grab; touch-action: none; transition: left .35s cubic-bezier(.2, 1, .3, 1); }
+.ex-slide.is-drag .dc-iph-knob { transition: none; cursor: grabbing; }
+.ex-slide .dc-iph-lbl { animation: shimmer 2.2s ease-in-out infinite; }
+.ex-slide.is-drag .dc-iph-lbl { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ex-slide .dc-iph-lbl, .ex-slide .dc-iph-knob { animation: none; transition: none; } }
+.ex-slide .dc-iph-lbl { pointer-events: none; }   /* 글자가 동그란 버튼을 덮어 끌기가 안 먹던 것 */
+.ex-slide .dc-iph-knob { z-index: 1; }
+
+/* 새벽 전화: 공통 아이폰(js/phone.js) — 흰 바탕 가운데 (예전: 어두운 바탕 + .dc-iph) */
+.ex-phone-wrap { background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.ex-phone-wrap[hidden] { display: none; }
+.ex-phone-wrap .ph-box { --ph-vh: 70svh; width: 100%; }
+.ex-back { padding: 9px 18px; border: 1px solid #d9d9de; border-radius: 22px; background: #fff; color: #000; font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; animation: exIn .4s ease both; }
+.ex-back[hidden] { display: none; }
+.ex-back:focus-visible { outline: 3px solid color-mix(in srgb, #1100ff 50%, transparent); outline-offset: 2px; }
+@media (max-width: 600px) { .ex-phone-wrap .ph-box { --ph-vh: 64svh; } }
+
+/* ---------- 2026-12-11 요청사항 + iMessage 알림 ---------- */
+/* 알림·확인창 아이콘: 뒤 장면(B2 알림)과 같은 iMessage 아이콘 그대로 (파란 네모 배경 없이) */
+.ex-note-ic, .ex-alert-ic { background: none; border-radius: 0; }
+.ex-note-ic svg, .ex-alert-ic svg { width: 100%; height: 100%; display: block; }
+.ex-note { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif; background: #F4F4F5; border-radius: 16px; }
+
+/* 미션 카드 아래 클라이언트 요청 */
+.ex-cond { width: min(420px, 100%); padding: 16px 20px 18px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 6px 20px rgba(0, 0, 0, .08); text-align: left; }
+.ex-cond-h { display: block; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(0, 0, 0, .1); font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #6e6e73; }
+.ex-mission-brief { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: clamp(14px, 1.2vw, 16px); line-height: 1.45; color: #1d1d1f; word-break: keep-all; }
+.ex-mission-brief li { display: flex; gap: 10px; align-items: flex-start; }
+.ex-cond-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #000; color: #fff; font-size: 11px; font-weight: 700; }
+
+/* 작업 중: 캔버스 왼쪽 아래 요청사항 메모 — 맞추면 체크 (왼쪽 위는 타이머) */
+.ex-canvas { position: relative; }
+.ex-brief { position: absolute; left: 14px; bottom: 14px; z-index: 2; width: min(230px, 30%); padding: 10px 12px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 4px 14px rgba(0, 0, 0, .08); font-size: 12.5px; line-height: 1.4; color: #1d1d1f; }
+.ex-brief b { display: block; margin-bottom: 6px; font-size: 11px; color: #6e6e73; }
+.ex-brief ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ex-brief li { display: flex; gap: 7px; align-items: flex-start; word-break: keep-all; }
+.ex-brief li i { flex: none; width: 14px; height: 14px; margin-top: 1px; border-radius: 50%; border: 1.5px solid #c7c7cc; transition: background-color .2s ease, border-color .2s ease; }
+.ex-brief li.ok i { border-color: #000; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5 7 11l5-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.ex-brief li.ok { color: #6e6e73; }
+@media (max-width: 700px) { .ex-brief { position: static; width: auto; margin-top: 8px; order: 2; } .ex-timer { position: static; margin-bottom: 8px; } .ex-canvas { display: flex; flex-direction: column; align-items: center; } }
+
+/* 캔버스 왼쪽 위 째깍째깍 타이머 */
+.ex-timer { position: absolute; left: 14px; top: 14px; z-index: 2; display: none; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 4px 14px rgba(0, 0, 0, .08); color: #1d1d1f; }
+.ex-timer.on { display: flex; }
+.ex-timer-dial { width: 26px; height: 26px; }
+.ex-timer-arc { opacity: .14; }
+.ex-timer-t { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.ex-timer.tick .ex-timer-dial { animation: exTick .18s ease-out; }
+.ex-timer.low { color: #ff3b30; }
+.ex-timer.over { color: #ff3b30; animation: exBlink .8s steps(2, start) infinite; }
+@keyframes exTick { 0% { transform: rotate(-8deg) scale(1.08); } 100% { transform: none; } }
+@keyframes exBlink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .ex-timer.tick .ex-timer-dial, .ex-timer.over { animation: none; } }
+
+/* 캔버스 오른쪽 위 색상 패널 (견본 + 색조·채도·밝기) */
+.ex-swatch { position: absolute; right: 14px; top: 14px; z-index: 2; width: 196px; padding: 10px 12px 12px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 4px 14px rgba(0, 0, 0, .08); font-size: 12px; color: #1d1d1f; }
+.ex-sw-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.ex-sw-head b { font-size: 12px; }
+.ex-sw-head span { font-size: 11px; color: #8e8e93; }
+.ex-sw-now { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.ex-sw-cur { width: 30px; height: 30px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .15); background: #fff; transition: background-color .15s ease; }
+.ex-sw-hex { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #3a3a3c; letter-spacing: .03em; }
+.ex-sw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.ex-swatch .ex-chip { width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; }
+.ex-swatch .ex-chip.on { outline: 2px solid #000; outline-offset: 1px; }
+.ex-sw-row { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #6e6e73; }
+.ex-sw-row input { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; margin: 0; border-radius: 5px; border: 1px solid rgba(0, 0, 0, .12); cursor: pointer; }
+.ex-sw-h { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.ex-sw-s { background: linear-gradient(90deg, hsl(var(--h, 0) 0% var(--l, 50%)), hsl(var(--h, 0) 100% var(--l, 50%))); }
+.ex-sw-l { background: linear-gradient(90deg, #000, hsl(var(--h, 0) var(--s, 100%) 50%), #fff); }
+.ex-sw-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1.5px solid #000; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.ex-sw-row input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 1.5px solid #000; }
+.ex-sw-row input:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+@media (max-width: 700px) { .ex-swatch { position: static; width: auto; margin-top: 8px; order: 3; } }
+
+/* 제한 시간 끝: 작업 잠김, [시안 보내기]만 */
+.ex-win.is-timeup .ex-canvas, .ex-win.is-timeup .ex-explain, .ex-win.is-timeup .ex-say { pointer-events: none; }
+.ex-win.is-timeup .ex-canvas > :not(.ex-timer) { filter: grayscale(.6); opacity: .55; transition: opacity .3s ease, filter .3s ease; }
+.ex-win.is-timeup .ex-send { animation: exSendPulse 1s ease-in-out infinite; }
+@keyframes exSendPulse { 50% { box-shadow: 0 0 0 6px rgba(255, 59, 48, .35); } }
+@media (prefers-reduced-motion: reduce) { .ex-win.is-timeup .ex-send { animation: none; outline: 2px solid #ff3b30; outline-offset: 2px; } }
+
+/* 오른쪽 메시지 창 (넓은 화면에서만) — 참고: 민구홍 매뉴팩처링 대화창 */
+.ex-dm { display: none; }
+@media (min-width: 901px) {
+  .ex-win { left: 2.5vw; transform: none; width: calc(95vw - 380px - 18px); }
+  .ex-dm {
+    position: absolute; right: 2.5vw; top: calc(var(--ex-bar) + 4vh); z-index: 5; width: 380px; height: calc(100% - var(--ex-bar) - 9vh);
+    display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 24px 60px rgba(0, 0, 0, .16);
+    font-size: 14px; color: #1d1d1f;
+  }
+  .ex-dm.ping { animation: exDmPing .5s ease; }
+  .ex-dm.shake { animation: exDmShake .4s ease; }
+  .ex-notes { display: none; }
+  .ex-alert-wrap { display: none !important; }
+}
+@keyframes exDmPing { 30% { box-shadow: 0 0 0 3px rgba(10, 122, 255, .4), 0 24px 60px rgba(0, 0, 0, .16); } }
+@keyframes exDmShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.ex-dm-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(0, 0, 0, .1); }
+.ex-dm-head b { flex: 1; font-size: 15px; font-weight: 500; }
+.ex-dm-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #8e8e93; color: #fff; font-size: 15px; }
+.ex-dm-x { width: 30px; height: 30px; padding: 0; border: 0; background: none; font-size: 26px; line-height: 1; color: #000; cursor: pointer; }
+.ex-dm-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; overflow-y: auto; }
+.ex-dm-date { margin: 0 0 4px; text-align: center; font-size: 12px; color: #6e6e73; }
+.ex-dm-m { display: flex; flex-direction: column; gap: 4px; max-width: 86%; animation: exDmIn .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.ex-dm-m--them { align-self: flex-start; align-items: flex-start; }
+.ex-dm-m--me { align-self: flex-end; align-items: flex-end; }
+.ex-dm-m time { font-size: 11px; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.ex-dm-b { padding: 12px 16px; border-radius: 20px; background: #ececee; line-height: 1.55; word-break: keep-all; }
+.ex-dm-b b { display: block; font-weight: 600; }
+.ex-dm-b p { margin: 6px 0 0; }
+.ex-dm-m--me .ex-dm-b { background: #0A7AFF; color: #fff; }
+.ex-dm-m--img .ex-dm-b { padding: 0; border-radius: 4px; background: none; }
+.ex-dm-shot { height: 200px !important; width: 150px; max-width: none; pointer-events: none; transition: none; }
+.ex-dm-shot .ex-handle { display: none !important; }
+.ex-dm-shot .ex-obj { outline: none !important; animation: none !important; }
+@keyframes exDmIn { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.ex-dm-reply { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 10px; }
+.ex-dm-reply[hidden] { display: none; }
+.ex-dm-yes { padding: 7px 18px; border: 1.5px solid #0A7AFF; border-radius: 999px; background: #fff; color: #0A7AFF; font: inherit; font-weight: 600; cursor: pointer; }
+.ex-dm-yes:hover, .ex-dm-yes:focus-visible { background: #0A7AFF; color: #fff; outline: none; }
+.ex-dm-input { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid rgba(0, 0, 0, .1); }
+@media (prefers-reduced-motion: reduce) { .ex-dm.ping, .ex-dm.shake, .ex-dm-m { animation: none; } }
+
+/* 2026-12-13 새벽 전화: 뒤 창 그림자가 비치지 않게 흰 바탕 그대로 + 큰따옴표 문장은 폰 정중앙 위에 (폰 밖으로 삐져나와도 됨) */
+.ex-phone-wrap { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ex-phone-wrap .ph-box { position: relative; }
+.ex-phone-wrap .ph-after {
+  position: absolute; left: 50%; top: 50%; z-index: 5; width: max-content; max-width: 92vw;
+  transform: translate(-50%, calc(-50% + 8px)); pointer-events: none;
+  text-shadow: 0 0 10px #fff, 0 0 18px #fff, 0 0 2px #fff;
+}
+.ex-phone-wrap .ph-after.on { transform: translate(-50%, -50%); }
+
+/* 오른쪽 메시지 창: 최종 대화 (시간 표시 · 안 읽음 · 입력 중 · 차단) */
+.ex-dm-gap { margin: 8px 0 0; }
+.ex-dm-read { font-size: 11px; color: #8e8e93; }
+.ex-dm-sys { align-self: center; margin: 10px 0 0; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: rgba(0, 0, 0, .55); font-size: 12px; }
+.ex-dm-typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.ex-dm-typing i { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; animation: exDot 1s ease-in-out infinite; }
+.ex-dm-typing i:nth-child(2) { animation-delay: .15s; } .ex-dm-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes exDot { 50% { opacity: .3; transform: translateY(-2px); } }
+.ex-dm.dead { filter: grayscale(1) brightness(.85) contrast(.85); transition: filter 1s ease; }
+
+/* ============================================================
+ * 2026-12-13 화면 구성: 회색 데스크톱 + 가운데 포스터 + 아래 독 (참고: 민구홍 매뉴팩처링)
+ *   디자인 툴 창 틀 없음 · 왼쪽 위 노란 타이머 · 왼쪽 요청사항 · 오른쪽 색상 패널
+ *   메시지 창은 독의 메시지 아이콘으로 열고 닫음, 시안은 메시지 창 입력줄에서 보냄
+ * ============================================================ */
+.ex-stage { background: #74746e; }
+.ex-win, .ex-win.is-blocked {
+  left: 0; top: var(--ex-bar); transform: none; width: 100%; height: calc(100% - var(--ex-bar));
+  overflow: visible; border-radius: 0; background: none; box-shadow: none;
+}
+.ex-win-bar, .ex-tools, .ex-say, .ex-notes, .ex-alert-wrap { display: none !important; }
+.ex-canvas { padding: 5vh 24px 112px; background: none; }
+.ex-poster { box-shadow: 0 12px 40px rgba(0, 0, 0, .28); }
+.ex-mission { inset: 0; background: rgba(116, 116, 110, .55); }
+.ex-mission > * { position: relative; }
+.ex-mission::before { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(560px, 92vw); height: min(520px, 86%); border-radius: 22px; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+
+/* 노란 타이머 */
+.ex-timer { left: 3vw; top: 3vh; gap: 0; padding: 8px 18px; border-radius: 6px; background: #ffff52; color: #000; box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+.ex-timer-t { font: 700 34px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+.ex-timer.tick { animation: exTickBox .2s ease-out; }
+@keyframes exTickBox { 0% { transform: scale(1.06) rotate(-1.5deg); } 100% { transform: none; } }
+.ex-timer.low { color: #e0000f; }
+.ex-timer.over { background: #ff3b30; color: #fff; }
+
+/* 왼쪽 요청사항 · 오른쪽 색상 패널 */
+.ex-brief { left: 3vw; top: calc(3vh + 74px); bottom: auto; width: 240px; }
+.ex-swatch { right: 3vw; top: 50%; transform: translateY(-50%); }
+
+/* 메시지 창: 가운데 떠 있는 창, 독에서 열고 닫음 */
+.ex-dm {
+  display: flex; position: absolute; left: 50%; right: auto; translate: -50% 0; top: calc(var(--ex-bar) + 3vh); bottom: 104px; height: auto;
+  z-index: 30; width: min(420px, 92vw); flex-direction: column; overflow: hidden; border-radius: 26px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 30px 70px rgba(0, 0, 0, .3); font-size: 14px; color: #1d1d1f;
+  transform-origin: 50% 100%; transition: opacity .22s ease, scale .22s ease, visibility 0s linear .22s;
+  opacity: 0; scale: .94; visibility: hidden; pointer-events: none;
+}
+.ex-dm.open { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; transition: opacity .22s ease, scale .22s cubic-bezier(.2, 1.2, .4, 1); }
+.ex-dm-x { color: #000; }
+
+/* 입력줄: 첨부된 시안 + 글 + 보내기 화살표 */
+.ex-dm-input { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid rgba(0, 0, 0, .1); margin: 0; }
+.ex-dm-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 8px; border: 1px solid rgba(0, 0, 0, .15); border-radius: 22px; }
+.ex-dm-field:focus-within { border-color: #0A7AFF; }
+.ex-dm-att { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 60%; padding: 4px 8px 4px 5px; border-radius: 14px; background: #eaf2ff; color: #0a5fd6; font-size: 12px; }
+.ex-dm-att[hidden] { display: none; }
+.ex-dm-att-ic { flex: none; width: 13px; height: 17px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(10, 95, 214, .5); }
+.ex-dm-att-n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-dm-in { flex: 1; min-width: 0; padding: 6px 6px; border: 0; outline: none; background: none; font: inherit; font-size: 14px; color: #1d1d1f; }
+.ex-dm-in::placeholder { color: #8e8e93; }
+.ex-dm-input .ex-send { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #9cc4ff; color: #fff; cursor: pointer; font-size: 0; transition: background-color .2s ease, transform .1s ease; }
+.ex-dm-input .ex-send.ready { background: #0A7AFF; }
+.ex-dm-input .ex-send:active { transform: scale(.9); }
+.ex-dm-input .ex-send.pulse { animation: exSendPulse 1s ease-in-out infinite; }
+
+/* 독 */
+.ex-dock {
+  position: absolute; left: 50%; bottom: 12px; translate: -50% 0; z-index: 31; display: flex; align-items: flex-end; gap: 12px;
+  padding: 8px 14px; border-radius: 22px; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 10px 30px rgba(0, 0, 0, .2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+}
+.ex-dock-i { position: relative; display: block; width: 58px; height: 58px; padding: 0; border: 0; background: none; }
+.ex-dock-i svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .2)); }
+.ex-dock-msg { cursor: pointer; transition: transform .15s ease; }
+.ex-dock-msg:hover { transform: translateY(-4px) scale(1.06); }
+.ex-dock-msg:focus-visible { outline: 3px solid rgba(10, 122, 255, .6); outline-offset: 3px; border-radius: 14px; }
+.ex-dock-dot { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; width: 5px; height: 5px; border-radius: 50%; background: rgba(0, 0, 0, .55); opacity: 0; }
+.ex-dock-msg.run .ex-dock-dot { opacity: 1; }
+.ex-dock-badge { position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font: 700 13px/22px -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.ex-dock-badge[hidden] { display: none; }
+.ex-dock-msg.bounce svg { animation: exDockBounce .9s ease both; }
+.ex-dock-msg.wait svg { animation: exDockBounce .9s ease infinite; }
+@keyframes exDockBounce { 0%, 100% { transform: none; } 20% { transform: translateY(-22px); } 40% { transform: none; } 60% { transform: translateY(-11px); } 80% { transform: none; } }
+
+@media (max-width: 700px) {
+  .ex-swatch { position: absolute; right: 8px; top: auto; bottom: 96px; transform: none; width: 150px; }
+  .ex-brief { position: absolute; left: 8px; width: 46vw; }
+  .ex-timer { position: absolute; margin: 0; }
+  .ex-dock-i { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-dm, .ex-dm.open { transition: none; }
+  .ex-dock-msg.bounce svg, .ex-dock-msg.wait svg, .ex-timer.tick { animation: none; }
+}
+/* 마감 배지·부재중 전화는 메시지 창(z 30)보다 위에 */
+.ex-deadline { z-index: 32; }
+.ex-missed { z-index: 33; }
+
+/* 글 쓰는 입력칸 없앰 — 입력줄엔 첨부된 시안 칩만 (빈 칸도 높이 유지) */
+.ex-dm-field { min-height: 40px; box-sizing: border-box; }
+
+/* ============================================================
+ * 2026-12-17 수정
+ *   3 타이머 조금 작게 · 4 macOS 독 · 6 색상 패널(컬러 피커) + 선택 상자 · 7 회전 · 11 결말 문장 한 줄
+ * ============================================================ */
+/* 3. 타이머: 숫자·박스 조금 작게 (예전 34px · 8px 18px) */
+.ex-timer { padding: 6px 15px; }
+.ex-timer-t { font-size: 28px; }
+
+/* 4. 독: 낮고 반투명한 유리 바 + 얇은 흰 테두리, 아이콘 작게·간격 일정 */
+.ex-dock {
+  bottom: 8px; gap: 6px; padding: 5px 7px 7px; border-radius: 18px;
+  background: rgba(255, 255, 255, .26); border: 1px solid rgba(255, 255, 255, .5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);
+}
+.ex-dock-i { width: 46px; height: 46px; }
+.ex-dock-i svg { filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .22)); }
+.ex-dock-msg:hover { transform: translateY(-3px) scale(1.04); }
+.ex-dock-msg:focus-visible { border-radius: 12px; }
+.ex-dock-dot { bottom: -5px; width: 4px; height: 4px; background: rgba(0, 0, 0, .6); }
+.ex-dock-badge { right: -5px; top: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; font-size: 11.5px; line-height: 19px; }
+@media (max-width: 700px) { .ex-dock-i { width: 40px; height: 40px; } }
+
+/* 6. 그림 색: --fill 이 있으면 그 색, 없으면 예전처럼 배경 밝기에 따라 흑/백 (별은 노랑) */
+.ex-canvas { position: relative; }
+.ex-poster .ex-ptitle { color: var(--fill, #000); }
+.ex-poster.is-dark .ex-ptitle { color: var(--fill, #fff); }
+.ex-poster .ex-circle { background: var(--fill, #000); }
+.ex-poster.is-dark .ex-circle { background: var(--fill, #fff); }
+.ex-star path { fill: var(--fill, #ffd60a); }
+
+/* 7. 회전: 모든 그림이 --r 만큼 가운데를 축으로 돎 (별은 처음 -12deg) */
+.ex-poster .ex-obj { transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
+.ex-poster .ex-star { animation-name: exStarPop; }
+@keyframes exStarPop { from { scale: 0; } 60% { scale: 1.12; } }
+.ex-poster .ex-obj.sel, .ex-poster .ex-obj.sel:focus-visible { outline: none; }
+.ex-poster .ex-obj:hover:not(.sel) { outline: 1px solid rgba(59, 130, 246, .55); outline-offset: 4px; }
+
+/* 6-1. 선택 상자: 얇은 파란 사각형 + 오른쪽 아래 흰 핸들 + 오른쪽 위 컬러 점 (회전하면 같이 기울어짐) */
+.ex-selbox { position: absolute; z-index: 3; box-sizing: border-box; border: 1px solid #3b82f6; pointer-events: none; transform-origin: 50% 50%; }
+.ex-selbox[hidden] { display: none; }
+.ex-selbox > i { position: absolute; display: block; pointer-events: auto; touch-action: none; }
+.ex-sb-handle { right: -4.5px; bottom: -4.5px; z-index: 2; width: 8px; height: 8px; box-sizing: border-box; background: #fff; border: 1px solid #3b82f6; cursor: nwse-resize; }
+/* 모서리 바로 바깥 = 회전 구역 (핸들 바로 위는 크기, 핸들 바깥 근처는 회전) */
+.ex-sb-rot { z-index: 1; width: 24px; height: 24px; }
+.ex-sb-rot[data-c="tl"] { left: -21px; top: -21px; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate%280 12 12%29'%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M15 2.5 19.5 6 15 9.5z M2.5 15 6 19.5 9.5 15z' fill='black' stroke='white' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias; }
+.ex-sb-rot[data-c="tr"] { right: -21px; top: -21px; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate%2890 12 12%29'%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M15 2.5 19.5 6 15 9.5z M2.5 15 6 19.5 9.5 15z' fill='black' stroke='white' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias; }
+.ex-sb-rot[data-c="br"] { right: -21px; bottom: -21px; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate%28180 12 12%29'%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M15 2.5 19.5 6 15 9.5z M2.5 15 6 19.5 9.5 15z' fill='black' stroke='white' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias; }
+.ex-sb-rot[data-c="bl"] { left: -21px; bottom: -21px; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate%28270 12 12%29'%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M15 2.5 19.5 6 15 9.5z M2.5 15 6 19.5 9.5 15z' fill='black' stroke='white' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias; }
+.ex-stage.is-rotating, .ex-stage.is-rotating * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate%280 12 12%29'%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M6 16a9 9 0 0 1 10-10' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M15 2.5 19.5 6 15 9.5z M2.5 15 6 19.5 9.5 15z' fill='black' stroke='white' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias !important; }
+.ex-sb-dot { right: -27px; top: -27px; z-index: 3; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .12); cursor: pointer; }
+/* 배경 선택: 포스터 둘레 진한 회색 테두리 + 오른쪽 위 모서리에 컬러 점 */
+.ex-selbox.is-bg { border: 2px solid #3a3a3c; }
+.ex-selbox.is-bg .ex-sb-rot, .ex-selbox.is-bg .ex-sb-handle { display: none; }
+.ex-selbox.is-bg .ex-sb-dot { right: -10px; top: -10px; width: 18px; height: 18px; }
+/* 회전 중 커서 옆 각도 */
+.ex-rot-lbl { position: absolute; z-index: 6; padding: 2px 6px; border-radius: 3px; background: rgba(105, 105, 110, .92); color: #fff; font: 500 11px/1.35 -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ex-rot-lbl[hidden] { display: none; }
+
+/* 6. 색상 패널: 브라우저 기본 컬러 피커처럼 각진 흰 사각형 + 얇은 테두리 */
+.ex-cp {
+  position: absolute; z-index: 5; width: 232px; box-sizing: border-box; padding: 0 0 12px;
+  background: #fff; border: 1px solid #c6c6cb; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+  font: 12px/1.2 "Pretendard Variable", Pretendard, -apple-system, sans-serif; color: #1d1d1f;
+}
+.ex-cp[hidden] { display: none; }
+.ex-cp-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font-size: 11px; }
+.ex-cp-head b { font-weight: 500; color: #8e8e93; }
+.ex-cp-name { font-weight: 700; color: #1d1d1f; }
+.ex-cp-sv {
+  position: relative; height: 140px; cursor: crosshair; touch-action: none; outline: none;
+  background: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, hsl(var(--hue, 0) 100% 50%));
+}
+.ex-cp-sv:focus-visible { box-shadow: inset 0 0 0 2px #3b82f6; }
+.ex-cp-knob { position: absolute; left: 0; top: 0; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .35); transform: translate(-50%, -50%); pointer-events: none; }
+.ex-cp-mid { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px; }
+.ex-cp-eye { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 3px; background: none; color: #3a3a3c; display: grid; place-items: center; cursor: pointer; }
+.ex-cp-eye:hover { background: #f0f0f2; }
+.ex-cp-eye:disabled { opacity: .35; cursor: default; background: none; }
+.ex-cp-eye:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.ex-cp-cur { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.ex-cp-hue { flex: 1; min-width: 0; height: 10px; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(90deg, #f00 0%, #ff0 16.66%, #0f0 33.33%, #0ff 50%, #00f 66.66%, #f0f 83.33%, #f00 100%); }
+.ex-cp-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .35); }
+.ex-cp-hue::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .35); }
+.ex-cp-hue:focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; }
+.ex-cp-rgb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; }
+.ex-cp-rgb label { display: grid; justify-items: center; gap: 4px; }
+.ex-cp-rgb input { width: 100%; height: 24px; box-sizing: border-box; padding: 0 4px; border: 1px solid #c6c6cb; border-radius: 2px; background: #fff; color: #1d1d1f; text-align: center; font: inherit; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.ex-cp-rgb input::-webkit-inner-spin-button, .ex-cp-rgb input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ex-cp-rgb input:focus { outline: 2px solid #3b82f6; outline-offset: -1px; }
+.ex-cp-rgb span { font-size: 11px; color: #6e6e73; }
+
+/* 11. 결말 문장: 한 줄 · 이탤릭 없이 Pretendard Bold · 좁은 화면은 크기만 줄어듦 */
+.ex-end-t {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
+  font-style: normal; font-weight: 700; white-space: nowrap; word-break: normal;
+  font-size: min(clamp(20px, 2.6vw, 36px), 3.2vw);
+}
+
+/* 5. 오프닝 '네' 다음: 완전히 검은 화면 + 가운데 작게 '작업실을 여는 중...' → 천천히 밝아지며 작업실 (js/scenes.js) */
+.open-cover { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #000; opacity: 1; transition: opacity 1.5s ease; }
+.open-cover.is-out { opacity: 0; pointer-events: none; }
+.open-cover-t { margin: 0; color: #fff; font: 400 14px/1.4 "Pretendard Variable", Pretendard, -apple-system, sans-serif; letter-spacing: .01em; transition: opacity .25s ease; }
+.open-cover.is-out .open-cover-t { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .open-cover, .open-cover-t { transition: none; } }
+
+/* ============================================================
+ * 2026-12-17 작업실 배경 → 검정 (예전 회색 #74746e — 위 .ex-stage 규칙)
+ *   캔버스·메시지 창·타이머·독·색상 패널의 모양·위치·동작은 그대로, 검정 위에서 묻히는 것만 대비 보정
+ * ============================================================ */
+.ex-stage { background: #000; }
+.ex-poster { box-shadow: none; }                                  /* 흰 캔버스가 검정 위에 바로 (예전 그림자) */
+.ex-mission { background: rgba(0, 0, 0, .55); }                   /* 미션 카드 뒤 덮개 (예전 회색 반투명) */
+.ex-dock {
+  background: #1a1a1a; border: 1px solid #333;
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.ex-dock-dot { background: rgba(255, 255, 255, .7); }
+.ex-skip { box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+
+/* 2026-12-17 '작업실을 여는 중...' 위 파란 별: 동글동글 계속 돌아감 */
+.open-cover-in { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.open-cover-star { width: 26px; height: 26px; display: block; animation: openStar 1.6s linear infinite; transition: opacity .25s ease; }
+.open-cover.is-out .open-cover-star { opacity: 0; }
+@keyframes openStar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .open-cover-star { animation-duration: 6s; } }

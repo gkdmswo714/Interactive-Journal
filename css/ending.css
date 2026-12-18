@@ -1,0 +1,159 @@
+/* ==========================================================
+ * 2026-12-17 엔딩 (세 인물을 모두 본 뒤) — js/ending.js
+ * 흰 바탕 + 키컬러 #1100FF + 검정, 형광펜은 cat 색. Pretendard (Regular 중심), 이탤릭 없음
+ * ========================================================== */
+:root {
+  --c-edit: #FF4FA3;   /* 수정 폭탄 */
+  --c-money: #18D26E;  /* 돈 */
+  --c-due: #FF7A1A;    /* 마감 압박 */
+  --c-steal: #A35BFF;  /* 도용·무시 */
+  /* --c-time(#1100FF, 시간 무시)은 css/style.css :root */
+}
+.ef { font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif; font-weight: 400; font-style: normal; letter-spacing: -0.01em; }
+.ef * { font-style: normal; }
+
+/* ---------- 2 받은 말 목록 ---------- */
+.ef-list { position: relative; background: #000; }
+.ef-list-stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh;
+  padding: 0 24px; background: #000; color: #fff;
+}
+.ef-list-t { text-align: center; }   /* 글씨는 .quiet-line (css/ui.css) — '작업실을 여는 중...'과 같음 */
+.ef-lines { margin: 0; padding: 0; list-style: none; width: min(760px, 100%); display: flex; flex-direction: column; gap: 1.2vh; }
+.ef-lines li { display: none; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 1vh; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.ef-lines li.on { display: flex; animation: efIn .3s ease both; }
+@keyframes efIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ef-lines p { margin: 0; font-size: clamp(14px, 1.5vw, 20px); line-height: 1.5; word-break: keep-all; }
+.ef-hl { padding: 0 3px; background: #fff; color: #000; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ef-hl[data-cat="edit"]  { background: var(--c-edit);  color: #000; }
+.ef-hl[data-cat="time"]  { background: var(--c-time);  color: #fff; }
+.ef-hl[data-cat="money"] { background: var(--c-money); color: #000; }
+.ef-hl[data-cat="due"]   { background: var(--c-due);   color: #000; }
+.ef-hl[data-cat="steal"] { background: var(--c-steal); color: #fff; }
+.ef-who { flex: none; display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: 12px; }
+.ef-who img { width: clamp(30px, 3.4vw, 44px); height: clamp(30px, 3.4vw, 44px); border-radius: 50%; background: #fff; object-fit: contain; }
+
+/* ---------- 3~7 퇴근하기 → 확인창 → 알림 → 다음 날 → 끝 한 줄 ---------- */
+html.ef-locked, html.ef-locked body { overflow: hidden; overscroll-behavior: none; }
+.ef-off { position: relative; height: 100vh; height: 100svh; }
+.ef-stage { position: relative; height: 100%; overflow: hidden; background: #fff; color: #000; }
+.ef-clock {
+  position: absolute; right: 24px; top: 20px; margin: 0; z-index: 3;
+  color: #1100FF; font-size: 14px; font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif;   /* 인트로 알림 시간과 같은 표기 */
+}
+.ef-clock.spin { letter-spacing: .01em; }
+.ef-count { position: absolute; left: 24px; top: 20px; margin: 0; z-index: 3; font-size: 14px; opacity: 0; transition: opacity .4s ease; }
+.ef-count b { color: #1100FF; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ef-stage.is-on .ef-count { opacity: 1; }
+.ef-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  transition: opacity .6s ease, filter .6s ease;
+}
+.ef-center-t { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 400; text-align: center; word-break: keep-all; }
+.ef-go {
+  padding: 12px 30px; border: 1px solid #1100FF; border-radius: 0; background: #fff; color: #1100FF;
+  font: 400 16px/1.2 inherit; font-family: inherit; cursor: pointer;
+}
+.ef-go:hover { background: #1100FF; color: #fff; }
+.ef-go:focus-visible { outline: 2px solid color-mix(in srgb, #1100FF 40%, transparent); outline-offset: 3px; }
+.ef-go.nudge { animation: efNudge 1.4s ease-in-out infinite; }
+@keyframes efNudge { 50% { opacity: .35; } }
+.ef-stage.is-ask .ef-center { opacity: .32; filter: blur(2px); pointer-events: none; }
+.ef-stage.is-closed .ef-center { opacity: 0; pointer-events: none; }
+
+/* 4 확인창: 인트로 확인창(.dlg-wrap / .dlg, css/style.css · ui.css)을 그대로 씀 — 보이고 숨기는 것만 */
+.ef-stage .dlg-wrap { z-index: 4; }
+.ef-stage.is-ask .dlg-wrap { opacity: 1; pointer-events: auto; }
+.ef-stage.is-ask .dlg { transform: none; }
+
+/* 5 마지막 알림: 인트로 알림 카드(.nt) 그대로 + [답장] */
+.ef-noti {
+  position: absolute; left: 50%; top: 5vh; z-index: 6;
+  width: min(860px, 90vw); font-size: clamp(13px, min(1.6vw, 2.6vh), 24px);   /* 인트로 알림과 같은 크기 (css/style.css .nt-list) */
+  display: flex; flex-direction: column; gap: .6em;
+  transform: translate(-50%, -140%); opacity: 0;
+  transition: transform .5s cubic-bezier(.2, 1.2, .4, 1), opacity .3s ease;
+}
+.ef-noti.in { transform: translate(-50%, 0); opacity: 1; }
+.ef-noti.out { transform: translate(-50%, -30%); opacity: 0; transition: transform .5s ease, opacity .5s ease; pointer-events: none; }
+.ef-noti-card { position: relative; }
+.ef-noti .nt { animation: none; }
+.ef-reply {
+  position: absolute; right: 1.05em; bottom: .9em;
+  padding: .3em .9em; border: 1px solid #1100FF; border-radius: 0; background: #fff; color: #1100FF;
+  font: inherit; font-size: .8em; cursor: pointer;
+}
+.ef-reply:hover, .ef-reply:focus-visible { background: #1100FF; color: #fff; outline: none; }
+.ef-chat {
+  align-self: center; width: min(480px, 100%); display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px; background: #fff; box-shadow: inset 0 0 0 1px #1100FF;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif;
+}
+.ef-chat[hidden] { display: none; }
+.ef-chat-list { font-size: clamp(15px, 1.3vw, 18px); }
+.ef .ms--them, .ef .ms--them::before { background: #fff; color: #000; }
+.ef .ms--them { filter: drop-shadow(1px 0 0 #1100FF) drop-shadow(-1px 0 0 #1100FF) drop-shadow(0 1px 0 #1100FF) drop-shadow(0 -1px 0 #1100FF); }
+.ef .ms--them::before {
+  -webkit-mask: linear-gradient(to right, transparent .4em, #000 .4em) 0 0 / 100% 100% no-repeat,
+                radial-gradient(circle at -.15em 0, transparent .55em, #000 calc(.55em + .5px)) 0 100% / 100% .55em no-repeat;
+          mask: linear-gradient(to right, transparent .4em, #000 .4em) 0 0 / 100% 100% no-repeat,
+                radial-gradient(circle at -.15em 0, transparent .55em, #000 calc(.55em + .5px)) 0 100% / 100% .55em no-repeat;
+}
+.ef .ms--them::after { display: none; }
+.ef .ms--me, .ef .ms--me::before { background: #1100FF; color: #fff; }
+.ef .ms--me::after { background: #fff; }
+.ef .ms--read { color: #1100FF; }
+.ef .ed-field { border-color: #1100FF; }
+.ef .ed-send, .ef .ch-field.has + .ed-send { background: #1100FF; color: #fff; }
+
+/* 6 다음 날: 인트로 알림과 같은 크기, 화면 위쪽(5번 알림 자리)부터 아래로 쌓임 */
+.ef-nts { z-index: 5; top: 5vh; transform: translate(-50%, 0); }
+
+/* 7 검게 꺼짐 → 한 줄씩 */
+.ef-black {
+  position: absolute; inset: 0; z-index: 10; background: #000; color: #fff;
+  opacity: 0; pointer-events: none; transition: opacity .8s ease;
+}
+.ef-black.on { opacity: 1; pointer-events: auto; }
+.ef-line {
+  position: absolute; left: 0; right: 0; top: 50%; padding: 0 24px; transform: translateY(-50%);
+  text-align: center; opacity: 0; transition: opacity .4s ease;   /* 글씨는 .quiet-line */
+}
+.ef-line.on { opacity: 1; }
+.ef-cue { position: absolute; left: 0; right: 0; bottom: 6vh; display: flex; justify-content: center; opacity: 0; transition: opacity .5s ease; }
+.ef-black.is-cue .ef-cue { opacity: 1; }
+
+/* ---------- 8 크레딧 ---------- */
+.ef-credits { background: #fff; color: #000; }
+.ef-cr-in {
+  width: min(760px, 100%); margin: 0 auto; padding: 18vh 32px 10vh;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 56px; text-align: left;
+}
+.ef-cr-studio { margin: 0; font-size: 16px; font-weight: 400; }
+.ef-cr-method { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; }
+.ef-cr-credits { margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; }
+.ef-cr-credits div { display: grid; grid-template-columns: 11em 1fr; gap: 16px; }
+.ef-cr-credits dt, .ef-cr-credits dd { margin: 0; font-weight: 400; }
+.ef-cr-refs h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+.ef-cr-refs ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6; }
+.ef-cr-refs a { color: #1100FF; text-decoration: none; }
+.ef-cr-refs a:hover, .ef-cr-refs a:focus-visible { text-decoration: underline; outline: none; }
+.ef-cr-replay { display: flex; flex-wrap: wrap; gap: 10px; }
+.ef-replay {
+  padding: 10px 18px; border: 1px solid #1100FF; border-radius: 0; background: #fff; color: #1100FF;
+  font: inherit; font-size: 15px; cursor: pointer;
+}
+.ef-replay:hover, .ef-replay:focus-visible { background: #1100FF; color: #fff; outline: none; }
+.ef-cr-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 24px; font-size: 12px; }
+.ef-home { padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ef-copy { margin: 0; color: #6B6B6B; }
+@media (max-width: 600px) {
+  .ef-cr-credits div { grid-template-columns: 1fr; gap: 2px; }
+  .ef-cr-in { gap: 44px; padding: 14vh 24px 8vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ef-lines li.on, .ef-go.nudge { animation: none; }
+  .ef-noti, .ef-black, .ef-line, .ef-center { transition: none; }
+}
